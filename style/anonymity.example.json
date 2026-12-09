@@ -1,0 +1,12 @@
+{
+  "_read_me": "Copy this file to style/anonymity.json (git-ignored) and list the terms that must NEVER be spoken in a video. Case and accents do not matter. A spoken email ('fulano arroba gmail ponto com') is caught automatically.",
+  "terms": [
+    "your first name",
+    "your last name",
+    "your employer's name",
+    "your university's name",
+    "your university's acronym",
+    "names of friends who play/appear with you (protect them too)",
+    "your city/neighborhood (optional)"
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "_read_me": "The signature is the same in every format; only the volume changes here. Starting values: tune them with the analyzer's suggestion (references/recipes/<format>.json) and your corrections. Times in seconds, zoom as scale (1.08 = 108%), volumes in dB, densities per minute of final video.",
+  "common": {
+    "word_pad_before": 0.08,
+    "word_pad_after": 0.12,
+    "edge_start": 0.4,
+    "edge_end": 0.6,
+    "sfx_volume_db": -12,
+    "auto_sfx": {
+      "text": "pops",
+      "punch": "impacts",
+      "chapter": "whooshes",
+      "hook_end": "whooshes"
+    },
+    "punch_ramp_s": 0.3
+  },
+  "formats": {
+    "gameplay": {
+      "description": "More cuts, more effects. Only the peaks and the reactions.",
+      "max_pause": 0.35,
+      "pause_kept": 0.2,
+      "jump_zoom": 1.08,
+      "punch_zoom": 1.2,
+      "punch_per_min": 1.5,
+      "text_per_min": 1.5,
+      "sfx_per_min": 4,
+      "broll_per_min": 0.5,
+      "filler_policy": "cut hard: everything that is not a peak, a reaction or story progress",
+      "music_volume_db": -26,
+      "vertical": "center_crop",
+      "silent": {
+        "mode": "peaks",
+        "min_s": 8,
+        "peak_margin_db": 6,
+        "scene_bonus_db": 3,
+        "min_level_db": -45,
+        "merge_gap_s": 1.5,
+        "pad_s": 0.5,
+        "min_clip_s": 2.0,
+        "max_keep_s": 25
+      }
+    },
+    "tech": {
+      "description": "More on-screen text and clean explanation. Zero filler.",
+      "max_pause": 0.5,
+      "pause_kept": 0.3,
+      "jump_zoom": 1.06,
+      "punch_zoom": 1.15,
+      "punch_per_min": 0.5,
+      "text_per_min": 3,
+      "sfx_per_min": 1.5,
+      "broll_per_min": 2,
+      "filler_policy": "cut long intros and repetition; keep the full step-by-step",
+      "music_volume_db": -32,
+      "vertical": "blur_fill",
+      "silent": {
+        "mode": "cut",
+        "min_s": 10
+      }
+    },
+    "vlog": {
+      "description": "More music and breathing room. Holds attention without being frantic.",
+      "max_pause": 1.0,
+      "pause_kept": 0.6,
+      "jump_zoom": 1.05,
+      "punch_zoom": 1.12,
+      "punch_per_min": 0.4,
+      "text_per_min": 0.8,
+      "sfx_per_min": 0.8,
+      "broll_per_min": 3,
+      "filler_policy": "keep the mood and the pauses that tell the story; cut only retakes and dead air",
+      "music_volume_db": -24,
+      "vertical": "center_crop",
+      "silent": {
+        "mode": "peaks",
+        "min_s": 10,
+        "peak_margin_db": 4,
+        "scene_bonus_db": 4,
+        "min_level_db": -50,
+        "merge_gap_s": 2.0,
+        "pad_s": 0.5,
+        "min_clip_s": 3.0,
+        "max_keep_s": 15,
+        "per_clip_min_s": 2.0,
+        "per_clip_fallback_s": 3.0
+      }
+    }
+  },
+  "_silent_read_me": "silent = stretches with no speech longer than min_s. mode: peaks (keep only the action: audio louder than the stretch's baseline by peak_margin_db, near scene cuts counts extra), keep (all of it) or cut. max_keep_s caps what is kept per stretch. Every stretch is listed in review.md whatever the mode. Compilations (several clips): each clip is judged on its own; a silent piece touching a clip edge counts from per_clip_min_s, and a whole silent clip with no peak still keeps per_clip_fallback_s from its middle (0 = off).",
+  "_auto_sfx_read_me": "auto_sfx: sound added automatically when a moment of that kind appears (never above sfx_per_min, never on top of an existing sfx). Set \"auto_sfx_enabled\": false in a format to turn it off. punch_ramp_s: how long the punch-in zoom takes to arrive."
+}

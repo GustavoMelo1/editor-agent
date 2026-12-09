@@ -1,0 +1,37 @@
+{
+  "_read_me": "The 15 reference channels. The analyzer checks each handle on the first run and warns if it changed; fix it here and set confirmed=true. format: gameplay | tech | vlog.",
+  "channels": [
+    {"format": "gameplay", "name": "SmallAnt", "handle": "@SmallAnt", "confirmed": false,
+     "why": "Absurd challenges told as a story", "steal": "A narrative with a beginning, middle and end on top of gameplay"},
+    {"format": "gameplay", "name": "Wirtual", "handle": "@Wirtual", "confirmed": false,
+     "why": "Trackmania record stories", "steal": "Mystery hook and rising tension"},
+    {"format": "gameplay", "name": "Karl Jobst", "handle": "@KarlJobst", "confirmed": false,
+     "why": "Speedrun cheating investigations", "steal": "Open with a question and deliver the answer bit by bit"},
+    {"format": "gameplay", "name": "Dream", "handle": "@dream", "confirmed": false,
+     "why": "Minecraft manhunt", "steal": "Frantic pacing, only the peaks and the reactions"},
+    {"format": "gameplay", "name": "Fundy", "handle": "@Fundy", "confirmed": false,
+     "why": "Creative Minecraft editing", "steal": "Sound effects, zooms and visual gags all the time"},
+
+    {"format": "tech", "name": "Fireship", "handle": "@Fireship", "confirmed": false,
+     "why": "Tech in 100 seconds", "steal": "Zero filler, dry humor, memes and on-screen text"},
+    {"format": "tech", "name": "NetworkChuck", "handle": "@NetworkChuck", "confirmed": false,
+     "why": "High-energy IT tutorials", "steal": "Turn a boring tutorial into something exciting"},
+    {"format": "tech", "name": "Johnny Harris", "handle": "@johnnyharris", "confirmed": false,
+     "why": "Visual explainers with maps and screenshots", "steal": "B-roll made only of screenshots with annotations (structure, not production)"},
+    {"format": "tech", "name": "Veritasium", "handle": "@veritasium", "confirmed": false,
+     "why": "Science with a question in the hook", "steal": "A question you need answered + a broken expectation (structure, not production)"},
+    {"format": "tech", "name": "Ali Abdaal", "handle": "@aliabdaal", "confirmed": false,
+     "why": "Study and productivity", "steal": "Clean structure with chapters and on-screen text"},
+
+    {"format": "vlog", "name": "Casey Neistat", "handle": "@casey", "confirmed": false,
+     "why": "The base of the modern vlog", "steal": "Fast cuts, timelapses, a story in everyday life"},
+    {"format": "vlog", "name": "Ryan Trahan", "handle": "@ryan", "confirmed": false,
+     "why": "Challenge series", "steal": "An episode ending that pulls into the next one"},
+    {"format": "vlog", "name": "Yes Theory", "handle": "@YesTheory", "confirmed": false,
+     "why": "Adventure with emotion", "steal": "Well-used music and the 'why this matters' up front"},
+    {"format": "vlog", "name": "Matt D'Avella", "handle": "@mattdavella", "confirmed": false,
+     "why": "Minimalist vlog", "steal": "Hold attention without being frantic"},
+    {"format": "vlog", "name": "Peter McKinnon", "handle": "@PeterMcKinnon", "confirmed": false,
+     "why": "Cinematic look", "steal": "Transitions and framing"}
+  ]
+}

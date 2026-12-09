@@ -1,0 +1,40 @@
+{
+  "_read_me": "Fixed caption look (Phase 2 defines the brand). Fonts are loaded from library/fonts/ (no install needed); a Windows-installed font also works. Colors as #RRGGBB. position: bottom | middle | top.",
+  "enabled": true,
+  "font": "Montserrat ExtraBold",
+  "thumbnail_font": "Montserrat[wght].ttf",
+  "thumbnail_weight": "ExtraBold",
+  "size_16x9": 64,
+  "size_9x16": 88,
+  "color": "#FFFFFF",
+  "highlight_color": "#FFD400",
+  "outline_color": "#000000",
+  "outline_width": 5,
+  "shadow": 0,
+  "bold": true,
+  "uppercase": true,
+  "karaoke": true,
+  "words_per_block": 3,
+  "max_chars_per_block": 22,
+  "position": "bottom",
+  "margin_16x9": 70,
+  "margin_9x16": 560,
+  "screen_text": {
+    "font": "Montserrat ExtraBold",
+    "size_16x9": 96,
+    "size_9x16": 110,
+    "color": "#FFFFFF",
+    "outline_color": "#000000",
+    "outline_width": 7
+  },
+  "chapter_card": {
+    "enabled": true,
+    "seconds": 1.8,
+    "font": "Montserrat ExtraBold",
+    "size_16x9": 120,
+    "size_9x16": 120,
+    "color": "#FFFFFF",
+    "box_color": "#000000",
+    "box_opacity": 0.6
+  }
+}
