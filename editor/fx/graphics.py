@@ -45,6 +45,12 @@ def write_animation_requests(name: str, out_moments: list[dict], out: Path) -> P
     return target
 
 
+def ass_safe(text: str) -> str:
+    """Text from Whisper or the AI can carry { } or \\, which the .ass format reads as commands
+    ("{\\b1}" turns bold, "\\N" breaks the line). Braces become parentheses; backslashes go."""
+    return text.replace("{", "(").replace("}", ")").replace("\\", "")
+
+
 def ass_color_tag(hexa: str) -> str:
     """#RRGGBB → inline ASS color override {\\c&HBBGGRR&}."""
     hexa = hexa.lstrip("#")
@@ -128,14 +134,14 @@ def write_ass(out_words: list[dict], out_moments: list[dict], style: dict,
         if m["kind"] == "chapter" and m["text"] and card.get("enabled", True):
             end = ms[0] + int(card.get("seconds", 1.8) * 1000)
             grow = "{\\fad(200,300)\\fscx85\\fscy85\\t(0,250,\\fscx100\\fscy100)}"
-            subs.append(pysubs2.SSAEvent(start=ms[0], end=end, style="ChapterCard", text=grow + m["text"].upper()))
+            subs.append(pysubs2.SSAEvent(start=ms[0], end=end, style="ChapterCard", text=grow + ass_safe(m["text"]).upper()))
         elif m["kind"] == "text" and m["text"]:
             pop = "{\\fscx70\\fscy70\\t(0,140,\\fscx100\\fscy100)}"
-            subs.append(pysubs2.SSAEvent(start=ms[0], end=ms[1], style="ScreenText", text=pop + m["text"]))
+            subs.append(pysubs2.SSAEvent(start=ms[0], end=ms[1], style="ScreenText", text=pop + ass_safe(m["text"])))
         elif markers and m["kind"] in MARKER_LABEL:
             body = m["detail"] or m["text"]
             subs.append(pysubs2.SSAEvent(start=ms[0], end=ms[1], style="Marker",
-                                         text=f"{MARKER_LABEL[m['kind']]}: {body}"[:80]))
+                                         text=ass_safe(f"{MARKER_LABEL[m['kind']]}: {body}"[:80])))
 
     target.parent.mkdir(parents=True, exist_ok=True)
     subs.save(str(target))
@@ -156,7 +162,7 @@ def _captions(subs, words: list[dict], style: dict) -> None:
             block_end = block[0]["start"] + MIN_CAPTION_S
             if next_start is not None:
                 block_end = max(block_end if next_start >= block_end else next_start, block[-1]["end"])
-        texts = [w["text"].upper() if style.get("uppercase") else w["text"] for w in block]
+        texts = [ass_safe(w["text"]).upper() if style.get("uppercase") else ass_safe(w["text"]) for w in block]
         if not style.get("karaoke", True):
             subs.append(pysubs2.SSAEvent(start=int(block[0]["start"] * 1000), end=int(block_end * 1000),
                                          style="Caption", text=" ".join(texts)))
