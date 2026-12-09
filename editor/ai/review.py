@@ -41,6 +41,15 @@ def _text(words: list[dict], first: int, last: int) -> str:
     return " ".join(w["text"] for w in words[first:last + 1])
 
 
+def _why(dec: Decisions, first: int, last: int) -> tuple[str, str]:
+    """The cut entries that explain a removed stretch: ("category: reason", "bot")."""
+    found = [c for c in dec.cuts if c.first <= last and c.last >= first]
+    if not found:
+        return "—", "hand / plan.json"  # removed by editing keeps, with no cut entry
+    why = "; ".join(f"{c.category}: {c.reason}" if c.reason else c.category for c in found)
+    return why[:160].replace("|", "/"), ", ".join(sorted({c.by for c in found}))
+
+
 def write_review(plan: Plan, words: list[dict], out_moments: list[dict], pacing: dict, target: Path) -> Path:
     dec = plan.decisions
     kept = kept_indices(dec)
@@ -50,8 +59,15 @@ def write_review(plan: Plan, words: list[dict], out_moments: list[dict], pacing:
     md.append(f"- Raw: **{timestamp(plan.source_duration)}** → edited: **{timestamp(plan.final_duration)}** "
               f"({len(plan.segments)} pieces, plan by `{plan.model}`)")
     md.append(f"- AI summary: {dec.summary or '—'}")
-    if dec.titles:
-        md.append("- Suggested titles: " + " · ".join(dec.titles))
+    if plan.bots:
+        md.append("- Bots: " + ", ".join(f"{b} v{m.get('version')} ({m.get('model')})" for b, m in plan.bots.items()))
+    pack = dec.packaging
+    if pack.titles:
+        md.append("- Suggested titles: " + " · ".join(pack.titles))
+    if pack.thumbnail_text:
+        md.append(f"- Thumbnail text: {pack.thumbnail_text}")
+    if pack.description:
+        md.append("- Description: " + pack.description.replace("\n", " / "))
     if plan.anonymity:
         md.append(f"- ⚠ Anonymity: {len(plan.anonymity)} hit(s) found in the speech — see below.")
     md.append("")
@@ -72,9 +88,11 @@ def write_review(plan: Plan, words: list[dict], out_moments: list[dict], pacing:
             i += 1
     md += [" ".join(line), ""]
 
-    md += ["## Cuts", "", "| Where (raw) | What was removed |", "|---|---|"]
+    md += ["## Cuts", "", "| Where (raw) | What was removed | Why | By |", "|---|---|---|---|"]
     for first, last in removed:
-        md.append(f"| {timestamp(words[first]['start'])} | {_text(words, first, last)[:120]} |")
+        why = _why(dec, first, last)
+        md.append(f"| {timestamp(words[first]['start'])} | {_text(words, first, last)[:120]} "
+                  f"| {why[0]} | {why[1]} |")
     md.append("")
 
     if out_moments:
@@ -117,7 +135,8 @@ def write_review(plan: Plan, words: list[dict], out_moments: list[dict], pacing:
         md += ["## Anonymity", ""]
         for a in plan.anonymity:
             status = "STILL IN THE VIDEO" if any(i in kept for i in range(a["first"], a["last"] + 1)) else "cut"
-            md.append(f"- [{timestamp(a['start'])}] \"{a['term']}\" — {status}")
+            note = f" ({a['reason']})" if a.get("reason") else ""
+            md.append(f"- [{timestamp(a['start'])}] \"{a['term']}\"{note} — {status}")
         md.append("")
 
     md += ["## What if the max pause were different?", "", "| max_pause | cuts | saves |", "|---|---|---|"]

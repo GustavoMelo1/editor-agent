@@ -9,7 +9,9 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import unicodedata
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +28,8 @@ INTENSITY = STYLE / "intensity.json"
 CAPTION_STYLE = STYLE / "caption_style.json"
 REFERENCE_CHANNELS = STYLE / "references.json"
 ANONYMITY = STYLE / "anonymity.json"      # git-ignored; template: anonymity.example.json
+VOCABULARY = STYLE / "vocabulary.json"    # slang and technical terms Whisper should spell right
+PROMPTS = ROOT / "prompts"                # one versioned prompt per bot (editor/ai/bots/)
 
 LIBRARY = ROOT / "library"
 SFX = LIBRARY / "effects" / "sfx"
@@ -202,21 +206,53 @@ def backend() -> str:
                      "(the `claude` command) and log in with your subscription. Or run with --no-ai.")
 
 
-def model() -> str:
+MODEL_ALIASES = {"opus": "claude-opus-5-5", "sonnet": "claude-sonnet-5-5", "haiku": "claude-haiku-5-5"}
+
+
+def model(choice: str | None = None) -> str:
+    """The model for a call. `choice` is a bot's own pick (an alias like "haiku" or a full id);
+    without it, the project default (EDITOR_CLI_MODEL / EDITOR_MODEL in .env)."""
     if backend() == "claude-cli":
-        return os.environ.get("EDITOR_CLI_MODEL", "sonnet")
+        return choice or os.environ.get("EDITOR_CLI_MODEL", "sonnet")  # the CLI takes the aliases itself
+    if choice:
+        return MODEL_ALIASES.get(choice, choice)
     return os.environ.get("EDITOR_MODEL", DEFAULT_MODEL)
 
 
-def ask_json(system: str, user: str, effort: str = "high", max_tokens: int = 32000,
-             images: list[Path] | None = None) -> Any:
-    """Send text to Claude and return the JSON in its reply.
+@dataclass
+class Reply:
+    """What came back from one call, before any parsing (so it can be logged even if it is broken)."""
+    text: str
+    model: str
+    input_tokens: int = 0
+    output_tokens: int = 0
+    seconds: float = 0.0
+
+
+def ask(system: str, user: str, effort: str = "high", max_tokens: int = 32000,
+        images: list[Path] | None = None, model_choice: str | None = None) -> Reply:
+    """Send text to Claude and return the raw reply.
 
     From the creator's own videos only text is sent (transcript, identity). Images are sent only
     by the analyzer with --frames, and they are small frames from REFERENCE videos.
     """
+    started = time.monotonic()
+    name = model(model_choice)
     if backend() == "claude-cli":
-        return _ask_cli(system, user, effort, images)
+        reply = _ask_cli(system, user, effort, images, name)
+    else:
+        reply = _ask_api(system, user, effort, max_tokens, images, name)
+    reply.seconds = round(time.monotonic() - started, 1)
+    return reply
+
+
+def ask_json(system: str, user: str, effort: str = "high", max_tokens: int = 32000,
+             images: list[Path] | None = None) -> Any:
+    """`ask` + the JSON in the reply (for one-off calls; the bots use editor/ai/bots/base.py)."""
+    return extract_json(ask(system, user, effort, max_tokens, images).text)
+
+
+def _ask_api(system: str, user: str, effort: str, max_tokens: int, images: list[Path] | None, name: str) -> Reply:
     try:
         import anthropic
     except ImportError as err:
@@ -234,7 +270,7 @@ def ask_json(system: str, user: str, effort: str = "high", max_tokens: int = 320
     client = anthropic.Anthropic()
     # fallbacks="default": if the model declines by mistake, the API retries on another model in the same call.
     with client.beta.messages.stream(
-        model=model(),
+        model=name,
         max_tokens=max_tokens,
         betas=["server-side-fallback-2026-07-01"],
         fallbacks="default",
@@ -252,10 +288,10 @@ def ask_json(system: str, user: str, effort: str = "high", max_tokens: int = 320
     usage = reply.usage
     log(f"AI: {usage.input_tokens} input tokens, {usage.output_tokens} output tokens ({reply.model}).")
     text = "".join(b.text for b in reply.content if b.type == "text")
-    return extract_json(text)
+    return Reply(text, reply.model, usage.input_tokens, usage.output_tokens)
 
 
-def _ask_cli(system: str, user: str, effort: str, images: list[Path] | None) -> Any:
+def _ask_cli(system: str, user: str, effort: str, images: list[Path] | None, name: str) -> Reply:
     """Same request through `claude -p` (your Claude Code login). No tools, custom system prompt, run
     from an empty folder so no project context is loaded — only what we send counts against the plan."""
     import tempfile
@@ -271,7 +307,7 @@ def _ask_cli(system: str, user: str, effort: str, images: list[Path] | None) -> 
             user += "\n\nRead these image files from the current folder, in order: " + \
                     ", ".join(Path(i).name for i in images)
             tools = "Read"
-        cmd = [exe, "-p", "--output-format", "json", "--no-session-persistence", "--model", model(),
+        cmd = [exe, "-p", "--output-format", "json", "--no-session-persistence", "--model", name,
                "--effort", effort, "--system-prompt", system, "--tools", tools]
         if tools:
             cmd += ["--allowedTools", tools]
@@ -288,9 +324,10 @@ def _ask_cli(system: str, user: str, effort: str, images: list[Path] | None) -> 
         raise RuntimeError(f"`claude -p` returned an error: {str(reply.get('result'))[:1500]}\n"
                            "If it is a usage limit, wait for the plan's reset or run with --no-ai.")
     usage = reply.get("usage", {})
-    log(f"AI via Claude Code ({model()}): {usage.get('input_tokens', 0) + usage.get('cache_creation_input_tokens', 0)} "
-        f"input tokens, {usage.get('output_tokens', 0)} output tokens (on your plan, no extra bill).")
-    return extract_json(reply.get("result") or "")
+    tokens_in = usage.get("input_tokens", 0) + usage.get("cache_creation_input_tokens", 0)
+    log(f"AI via Claude Code ({name}): {tokens_in} input tokens, {usage.get('output_tokens', 0)} output tokens "
+        "(on your plan, no extra bill).")
+    return Reply(reply.get("result") or "", name, tokens_in, usage.get("output_tokens", 0))
 
 
 def extract_json(text: str) -> Any:

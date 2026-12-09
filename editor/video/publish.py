@@ -74,7 +74,8 @@ def thumbnail(base: Path, plan: Plan, out: Path, style: dict) -> Path | None:
     run(["ffmpeg", "-ss", f"{at:.2f}", "-i", str(base.resolve()), "-frames:v", "1",
          "-vf", "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720", str(frame)])
     img = Image.open(frame).convert("RGB")
-    title = (plan.decisions.titles[0] if plan.decisions.titles else "").upper()
+    pack = plan.decisions.packaging
+    title = (pack.thumbnail_text or (pack.titles[0] if pack.titles else "")).upper()
     if title:
         draw = ImageDraw.Draw(img)
         font = _font(ImageFont, style.get("thumbnail_font", "arialbd.ttf"), 92, style.get("thumbnail_weight", ""))

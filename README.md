@@ -6,7 +6,7 @@ Takes raw footage and returns an edited video in the channel's style. The style 
 ```
  references ──► agent.py analyze ──► techniques.md ──► identity.md ─┐
                                                                ▼
- raw video ──► clean ─► understand ─► planner (plan.json) ─► [you review] ─► assemble ─► 16:9 · 9:16 · thumb · .otio
+ raw video ──► clean ─► understand ─► bots (plan.json) ─► [you review] ─► assemble ─► 16:9 · 9:16 · thumb · .otio
                                           ▲                                                       │
                                           │                             tests/validate.py ◄──┤
                                           └──────── rules.md ◄── review (your corrections) ◄──────┘
@@ -21,10 +21,11 @@ editor-agent/
 │   ├── core.py           paths, ffmpeg, Claude (`claude -p`)
 │   ├── anonymity.py      the anonymity guard on the speech
 │   ├── video/            gather, clean, understand, cuts, action, assemble, publish
-│   ├── ai/               plan (the contract), planner, review, channels (reference channels)
+│   ├── ai/               plan (the contract), planner (runs the bots), bots/, review, channels
 │   ├── montage/          build (beat-cut TikTok edit), references (reference edits → recipes)
 │   └── fx/               graphics (captions), autofx, sfxgen, library (+ ANIMATION.md)
-├── style/              the channel's style: identity, rules, techniques, intensity, captions, references, anonymity
+├── prompts/            one versioned prompt per bot (cutter, guardian, effects, packaging)
+├── style/              the channel's style: identity, rules, techniques, intensity, captions, vocabulary, references, anonymity
 ├── library/            effects/ (sfx, music, particles, emojis, luts), fonts/, character/, catalog.json
 ├── references/         what the agent learned: recipes/ (versioned), edits/<topic>/, measurements/, downloads/
 ├── tests/              pytest (pure parts) + validate.py (output checks), fixtures, CHECKLIST.md
@@ -50,7 +51,7 @@ One command for everything:
 |---|---|---|
 | Clean: noise + standard loudness | `editor/video/clean.py` | DeepFilterNet if installed, otherwise ffmpeg `afftdn`; voice at -16 LUFS |
 | Understand: word by word (+ scenes) | `editor/video/understand.py` | faster-whisper; WhisperX and PySceneDetect optional; `--transcript` to bring your own |
-| Planner: plan by word index | `editor/ai/planner.py` | Claude; `--no-ai` makes a basic plan for free |
+| Bots: plan by word index (guardian, cutter, effects, packaging) | `editor/ai/planner.py`, `editor/ai/bots/`, `prompts/` | Claude; `--no-ai` makes a basic plan for free |
 | Cuts: padding, pauses, frames, alternating zoom, punch | `editor/video/cuts.py` | Done (deterministic, tested) |
 | Stretches without speech: keep the game action / B-roll | `editor/video/action.py` | Done: audio peaks + scene cuts, per format |
 | Anonymity guard on the speech | `editor/anonymity.py` | Done; the screen is still checked by eye |

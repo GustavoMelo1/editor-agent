@@ -1,175 +1,106 @@
-"""Stage 4 — Planner: reads identity + rules + transcript and writes the plan's decisions.
+"""Stage 4 — Planner: the orchestrator. Plain code that runs the bots in a fixed order.
 
-The AI only decides by WORD INDEX. Timing, padding, frames and jump-cut zoom are
-computed afterwards in editor/video/cuts.py.
+    1. guardian + cutter     (at the same time; both read the raw transcript)
+    2. code                  removes every word the guardian (or the term list) marked — no discussion
+    3. effects + packaging   (at the same time; both read only the speech that stays)
+
+Each bot owns one part of plan.json (see editor/ai/plan.py) and has its prompt in prompts/<bot>.md.
+Every call is logged with its raw reply in videos/edited/<video>/log.jsonl.
+The AI only decides by WORD INDEX; timing is computed afterwards in editor/video/cuts.py.
 """
 
 from __future__ import annotations
 
-import json
 import re
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from pathlib import Path
 
-from pydantic import ValidationError
-
-from editor.core import AUDIO_EXT, IDENTITY, MUSIC, RULES, SFX, TECHNIQUES, ask_json, log, model, read_text, timestamp, warn
-from editor.ai.plan import Decisions, Keep
-
-VISIBLE_PAUSE = 0.7  # pauses longer than this are shown to the AI
-
-SYSTEM = """You are the video editor for an anonymous Brazilian YouTube channel (tech, gameplay and vlog).
-You receive the raw video's transcript, word by word, each word tagged with an index [n].
-The speech is in Brazilian Portuguese. Everything the audience sees (on-screen text, titles,
-chapter names, character lines) must be written in Brazilian Portuguese, in the creator's voice.
-Internal fields (reason, note, summary, detail) may be in Portuguese too, so the creator can read them.
-
-You decide WHAT stays and WHAT happens on top of the speech. A script computes where each cut lands,
-so never write times in seconds: only word indices. Long stretches without speech (gameplay with no
-commentary, B-roll) are handled by a separate audio detector — do not try to keep or cut them.
-
-How to decide what stays:
-1. Read everything as a story before deciding.
-2. Retake: keep the best complete take (almost always the last). Cut the cue too ("pera, de novo").
-3. False start: cut the abandoned sentence and the restart cue.
-4. Note to the editor spoken during recording ("aqui entra o print"): cut it and turn it into a `note` or `broll` moment.
-5. Keep the creator's voice: jokes, asides, laughs, a dramatic pause before a conclusion.
-6. Long pauses are NOT your job: give the whole thought as one keep; the script shortens pauses.
-7. Keep the recorded order. Only exception: the `hook`, repeated at the start as a teaser.
-8. When in doubt, KEEP it and add a `flag`. A wrong cut is invisible; a flag costs 5 seconds to check.
-9. Filler (long intro, "antes de começar...", repeating what was said): cut according to the format's filler_policy.
-10. Anything that identifies the creator (name, email, employer, university) ALWAYS leaves the video.
-
-Moments (all by word index):
-- punch: strong zoom only on the punchline (conclusion, twist, strong opinion). Few — see density.
-- text: short on-screen text (max 6 words), reinforces the idea, does not repeat the caption.
-- sfx: sound effect on a joke, reveal or transition; `detail` = a category from the available list.
-- broll: where a supporting image fits; `detail` = what to show, concretely (a screenshot of what, from where).
-- character: mascot scene; `detail` = pose/expression, `text` = what it says/thinks.
-- chapter: chapter start, `text` = short name.
-- note: a note for the creator to review.
-Each moment names the `technique` from the techniques list or identity that justifies it ("" for basic rules).
-Titles: up to 3 options, max 70 characters each.
-
-Reply ONLY with a JSON object matching the schema, with no commentary outside it."""
+from editor.ai.bots import cutter, effects, guardian, packaging
+from editor.ai.bots.base import BotError
+from editor.ai.bots.common import folders_with_sound, transcript_for_ai  # noqa: F401  (re-exported)
+from editor.ai.plan import Cut, Decisions, Packaging
+from editor.core import log, warn
 
 
-def transcript_for_ai(words: list[dict], sentences: list[dict], clips: list[dict] | None = None) -> str:
-    """Word-indexed transcript. With several clips, a "=== clip n ===" line marks where each one starts
-    (clips with no speech show up as an empty clip, so the AI knows they exist)."""
-    lines = []
-    pending = list(clips or [])
-    for k, s in enumerate(sentences):
-        new_clip = False
-        while pending and pending[0]["start"] <= s["start"] + 0.01:
-            c = pending.pop(0)
-            silent = bool(pending) and pending[0]["start"] <= s["start"] + 0.01
-            lines.append(_clip_line(c, silent))
-            new_clip = new_clip or not silent
-        if k and not new_clip and s["start"] - sentences[k - 1]["end"] > VISIBLE_PAUSE:
-            lines.append(f"(pause {s['start'] - sentences[k - 1]['end']:.1f}s)")
-        parts = [f"[{w['i']}]{w['text']}" for w in words[s["first"]:s["last"] + 1]]
-        lines.append(f"({timestamp(s['start'])}) " + " ".join(parts))
-    lines += [_clip_line(c, True) for c in pending]
-    return "\n".join(lines)
-
-
-def _clip_line(c: dict, silent: bool) -> str:
-    return f"=== clip {c['n']} ({timestamp(c['start'])}, {c['end'] - c['start']:.0f}s)" + (" — no speech ===" if silent else " ===")
-
-
-COMPILATION = """
-# This video is a COMPILATION of {n} clips recorded separately (a "vivências" edit), joined in recording order
-The transcript marks each clip with "=== clip n ===". Edit it as one story, not as {n} separate videos:
-- Every clip was chosen by the creator. Clips with no speech are shots (landscape, action, ambience) that an
-  audio detector keeps separately — do not try to keep or cut them, but you may place moments on the speech around them.
-- Speech inside a clip follows the normal rules (retakes, false starts, filler).
-- The hook should be the strongest moment of the whole trip/day, not necessarily from the first clip.
-- Use `chapter` moments when the place or the day changes (short names), and pick a `music` mood that fits the whole.
-- Keep the clip order (it is the order things happened).
-"""
-
-
-def folders_with_sound(kind: str) -> list[str]:
-    """Only offer the AI categories that have at least one audio file."""
-    base = {"sfx": SFX, "music": MUSIC}[kind]
-    if not base.exists():
-        return []
-    return sorted(p.name for p in base.iterdir()
-                  if p.is_dir() and any(f.suffix.lower() in AUDIO_EXT for f in p.iterdir()))
-
-
-def _context(fmt: str, pacing: dict, sfx: list[str], music: list[str]) -> str:
-    identity = read_text(IDENTITY, "(identity not written yet — Phase 2)")
-    rules = read_text(RULES, "(no learned rules yet)")
-    techniques = read_text(TECHNIQUES, "(techniques not generated yet — Phase 1)")
-    return f"""# Editing identity
-{identity}
-
-# Rules learned from the creator's corrections (these win over everything else)
-{rules}
-
-# Techniques measured from reference channels
-{techniques}
-
-# Format of this video: {fmt}
-Intensity and target density (per minute of final video):
-{json.dumps(pacing, ensure_ascii=False, indent=2)}
-
-Available sfx categories: {", ".join(sfx) or "(none yet — do not add sfx)"}
-Available music moods: {", ".join(music) or "(none yet — music = null)"}
-"""
-
-
-def make_plan(words: list[dict], sentences: list[dict], fmt: str, pacing: dict,
-              anonymity_hits: list[dict], no_ai: bool = False,
-              clips: list[dict] | None = None) -> tuple[Decisions, str]:
-    """Return (decisions, model used)."""
+def make_plan(words: list[dict], sentences: list[dict], fmt: str, pacing: dict, listed_hits: list[dict],
+              no_ai: bool = False, clips: list[dict] | None = None,
+              log_path: Path | None = None) -> tuple[Decisions, list[dict], dict]:
+    """Return (decisions, anonymity hits, {bot: {version, model}})."""
     if no_ai or not words:
         log("No AI: keeping all the speech and removing only obvious stutters.")
-        return plan_without_ai(words, anonymity_hits), "no-ai"
+        return plan_without_ai(words, listed_hits), listed_hits, {}
 
-    user = (
-        _context(fmt, pacing, folders_with_sound("sfx"), folders_with_sound("music"))
-        + (COMPILATION.format(n=len(clips)) if clips and len(clips) > 1 else "")
-        + "\n# Stretches that identify the creator (MUST be cut)\n"
-        + (json.dumps(anonymity_hits, ensure_ascii=False) if anonymity_hits else "none")
-        + f"\n\n# Transcript ({len(words)} words, indices 0 to {len(words) - 1})\n"
-        + transcript_for_ai(words, sentences, clips if clips and len(clips) > 1 else None)
-        + "\n\n# Reply schema\n"
-        + json.dumps(Decisions.model_json_schema(), ensure_ascii=False)
-    )
+    compilation = bool(clips and len(clips) > 1)
+    with ThreadPoolExecutor(2) as pool:
+        guard = pool.submit(guardian.run, words, sentences, log_path)
+        cut = pool.submit(cutter.run, words, sentences, fmt, pacing, clips, log_path)
+        try:
+            found, guard_meta = guard.result()
+        except BotError as err:
+            raise SystemExit(f"{err}\nThe guardian is required: without it nothing renders. "
+                             "Try again, or use --no-ai (term list only).") from err
+        try:
+            cut_result, cut_meta = cut.result()
+        except BotError as err:
+            raise SystemExit(str(err)) from err
+    hits = guardian.merge(listed_hits, found)
+    bots = {"guardian": guard_meta, "cutter": cut_meta}
 
-    log(f"Asking the AI for the plan ({model()}).")
-    raw = ask_json(SYSTEM, user, effort="high")
+    keeps, cuts = enforce_anonymity(cut_result.keeps, cut_result.cuts, hits)
+    kept = {i for k in keeps for i in range(k.first, k.last + 1)}
+
+    fx_reply, fx_meta, pack_reply, pack_meta = effects.EffectsReply(), None, Packaging(), None
+    if kept:  # nothing said stays (e.g. gameplay without commentary): no speech to put effects or a title on
+        with ThreadPoolExecutor(2) as pool:
+            fx = pool.submit(effects.run, words, kept, fmt, pacing, compilation, log_path)
+            pack = pool.submit(packaging.run, words, kept, fmt, log_path)
+            fx_reply, fx_meta = _optional("effects", fx, (fx_reply, None))
+            pack_reply, pack_meta = _optional("packaging", pack, (pack_reply, None))
+    bots.update({k: v for k, v in (("effects", fx_meta), ("packaging", pack_meta)) if v})
+
+    dec = Decisions(keeps=keeps, cuts=cuts, hook=cut_result.hook, flags=cut_result.flags,
+                    summary=cut_result.summary, moments=fx_reply.moments, music=fx_reply.music,
+                    packaging=pack_reply)
+    return clamp_indices(dec, len(words)), hits, bots
+
+
+def _optional(name: str, future, fallback):
+    """Effects and packaging are nice to have: if they fail, the plan still goes to review without them."""
     try:
-        dec = Decisions.model_validate(raw)
-    except ValidationError as err:
-        warn("The plan came back in the wrong shape; asking again with the error.")
-        raw = ask_json(SYSTEM, user + f"\n\nYour previous reply failed validation:\n{err}\nFix it.")
-        dec = Decisions.model_validate(raw)
-    return clamp_indices(dec, len(words)), model()
+        return future.result()
+    except BotError as err:
+        warn(f"{err} The plan goes on without the {name} part; fill it in plan.json or run again.")
+        return fallback
+
+
+def enforce_anonymity(keeps, cuts: list[Cut], hits: list[dict]):
+    """Remove every marked word from the keeps, whatever the cutter decided."""
+    marked = {i for h in hits for i in range(h["first"], h["last"] + 1)}
+    kept = {i for k in keeps for i in range(k.first, k.last + 1)}
+    forced = sorted(kept & marked)
+    if not forced:
+        return keeps, cuts
+    log(f"Guardian: {len(forced)} word(s) the cutter kept were removed for anonymity.")
+    new_cuts = list(cuts)
+    for h in hits:
+        if any(h["first"] <= i <= h["last"] for i in forced):
+            new_cuts.append(Cut(first=h["first"], last=h["last"], category="anonymity", by="guardian",
+                                reason=h.get("reason") or f"lista: {h['term']}"))
+    return cutter.keeps_from(kept - marked), sorted(new_cuts, key=lambda c: c.first)
 
 
 def plan_without_ai(words: list[dict], hits: list[dict]) -> Decisions:
     """Basic plan: everything stays except stutters ("o o", "é é") and anonymity hits."""
-    cut = set()
-    for a, b in zip(words, words[1:]):
-        if _normal(a["text"]) == _normal(b["text"]) and len(_normal(a["text"])) <= 4:
-            cut.add(a["i"])
-    for h in hits:
-        cut.update(range(h["first"], h["last"] + 1))
-
-    keeps, start = [], None
-    for w in words:
-        if w["i"] in cut:
-            if start is not None:
-                keeps.append(Keep(first=start, last=w["i"] - 1, reason="speech"))
-                start = None
-        elif start is None:
-            start = w["i"]
-    if start is not None:
-        keeps.append(Keep(first=start, last=words[-1]["i"], reason="speech"))
-    return Decisions(keeps=keeps, summary=f"No-AI plan at {datetime.now():%Y-%m-%d %H:%M}: {len(cut)} words cut.")
+    stutter = {a["i"] for a, b in zip(words, words[1:])
+               if _normal(a["text"]) == _normal(b["text"]) and len(_normal(a["text"])) <= 4}
+    marked = {i for h in hits for i in range(h["first"], h["last"] + 1)}
+    cuts = [Cut(first=i, last=i, category="stutter", by="code") for i in sorted(stutter - marked)]
+    cuts += [Cut(first=h["first"], last=h["last"], category="anonymity", by="code") for h in hits]
+    keeps = cutter.keeps_from({w["i"] for w in words} - stutter - marked)
+    return Decisions(keeps=keeps, cuts=sorted(cuts, key=lambda c: c.first),
+                     summary=f"No-AI plan at {datetime.now():%Y-%m-%d %H:%M}: "
+                             f"{len(stutter | marked)} words cut.")
 
 
 def _normal(t: str) -> str:

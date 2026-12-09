@@ -346,7 +346,7 @@ def check_plan(rep, path, words):
                 f"used {used:.0f}s of {total:.0f}s")
 
     if with_ai:
-        titles = dec.get("titles") or []
+        titles = (dec.get("packaging") or {}).get("titles") or dec.get("titles") or []
         rep.add("Plan", "title filled in", OK if titles else WARN, titles[0][:80] if titles else "")
         long_titles = [t for t in titles if len(t) > LIMITS["title_max_chars"]]
         rep.add("Plan", f"titles ≤ {LIMITS['title_max_chars']} characters (not cut on YouTube)",

@@ -5,6 +5,14 @@ Two halves:
   Written by the AI (or by you, editing the JSON by hand).
 - `segments`: WHERE each cut lands, in seconds. Always computed by editor/video/cuts.py,
   never by the AI. Edit the decisions and the timings recompute themselves.
+
+Each part of `decisions` has ONE owner (editor/ai/bots/). A bot never writes another bot's part;
+the orchestrator (editor/ai/planner.py, plain code) puts the pieces together:
+    cutter    → keeps, cuts, hook, flags, summary
+    guardian  → Plan.anonymity (the code then removes those words from keeps, no discussion)
+    effects   → moments, music
+    packaging → packaging (titles, thumbnail text, description)
+    code      → action_keeps (editor/video/action.py), segments (editor/video/cuts.py)
 """
 
 from __future__ import annotations
@@ -14,6 +22,8 @@ from typing import Literal, Optional
 from pydantic import BaseModel, Field, model_validator
 
 MomentKind = Literal["punch", "text", "sfx", "broll", "character", "note", "chapter"]
+CutCategory = Literal["filler", "repetition", "retake", "false_start", "tangent", "editor_note",
+                      "anonymity", "stutter", "other"]
 
 
 class Keep(BaseModel):
@@ -30,6 +40,17 @@ class Keep(BaseModel):
         if self.last < self.first:
             raise ValueError(f"keep with last ({self.last}) < first ({self.first})")
         return self
+
+
+class Cut(BaseModel):
+    """A stretch of speech that LEAVES the video, and why. Only for reading and auditing:
+    what stays is decided by `keeps`. `by` = the bot (or "code") that cut it."""
+
+    first: int
+    last: int
+    category: CutCategory = "other"
+    reason: str = ""
+    by: str = "cutter"
 
 
 class Hook(BaseModel):
@@ -86,15 +107,30 @@ class Flag(BaseModel):
     note: str
 
 
+class Packaging(BaseModel):
+    titles: list[str] = Field([], description="Up to 3 title options, max 70 characters each.")
+    thumbnail_text: str = Field("", description="Max 4 words, written on the thumbnail.")
+    description: str = Field("", description="Video description, 2 to 4 short lines.")
+
+
 class Decisions(BaseModel):
     keeps: list[Keep]
+    cuts: list[Cut] = []
     action_keeps: list[ActionKeep] = []
     hook: Optional[Hook] = None
     moments: list[Moment] = []
     music: Optional[Music] = None
-    titles: list[str] = []
+    packaging: Packaging = Packaging()
     flags: list[Flag] = []
     summary: str = ""
+
+    @model_validator(mode="before")
+    @classmethod
+    def _old_titles(cls, data):
+        """Plans written before the bots had `titles` at the top level."""
+        if isinstance(data, dict) and data.get("titles") and not data.get("packaging"):
+            data = {**data, "packaging": {"titles": data["titles"]}}
+        return data
 
 
 class Segment(BaseModel):
@@ -123,6 +159,7 @@ class Plan(BaseModel):
     anonymity: list[dict] = []
     silent_stretches: list[dict] = []
     clips: list[dict] = []  # compilation: where each clip starts/ends in the joined source (seconds)
+    bots: dict[str, dict] = {}  # which bot ran with which prompt version and model: {"cutter": {"version": "1.0", ...}}
 
     def index_errors(self, total_words: int) -> list[str]:
         """Word indices outside the transcript (the AI sometimes gets the last number wrong)."""

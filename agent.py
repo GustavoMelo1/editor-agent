@@ -11,7 +11,8 @@ Usage:
     python agent.py learn vivencias                                 # reference edits → montage recipe
     python agent.py analyze --format tech                           # reference channels → techniques.md
 
-Everything for one video lives in videos/edited/<video>/: plan.json, review.md, the videos and work/ (intermediates).
+Everything for one video lives in videos/edited/<video>/: plan.json, review.md, log.jsonl (every AI call, raw),
+the videos and work/ (intermediates). The plan is made by small bots (editor/ai/bots/, prompts in prompts/).
 """
 
 from __future__ import annotations
@@ -33,6 +34,7 @@ from editor.video.understand import decode_16k, detect_scenes, load_transcript, 
 from editor.fx.graphics import moments_in_output, write_animation_requests, write_ass
 from editor.video.clean import ambient_audio, clean_audio, prepare_source
 from editor.video.assemble import cut_and_join, mix
+from editor.ai.bots import guardian
 from editor.ai.planner import folders_with_sound, make_plan
 from editor.ai.plan import Plan
 from editor.video.publish import chapters, otio_timeline, render_long, render_vertical, thumbnail
@@ -109,7 +111,9 @@ def edit(args: argparse.Namespace) -> None:
         log("Using the plan.json in the folder (with your edits, if any).")
     else:
         visible = [c for c in clips if c["start"] < info["duration"]]
-        dec, used = make_plan(words, sentences, args.format, pacing, hits, no_ai=args.no_ai, clips=visible)
+        dec, hits, bots = make_plan(words, sentences, args.format, pacing, hits, no_ai=args.no_ai, clips=visible,
+                                    log_path=out / "log.jsonl")
+        used = bots.get("cutter", {}).get("model", "no-ai")
         silent_cfg = pacing.get("silent", {"mode": "cut", "min_s": 10})
         samples = decode_16k(work / "raw_voice.wav") if silent_cfg.get("mode") == "peaks" else None
         dec.action_keeps, stretches = action.propose(words, info["duration"], samples, scenes, silent_cfg,
@@ -120,12 +124,14 @@ def edit(args: argparse.Namespace) -> None:
                 f"keeping {kept:.0f} s of {sum(r['end'] - r['start'] for r in stretches):.0f} s.")
         plan = Plan(video=name, format=args.format, created_at=datetime.now().isoformat(timespec="seconds"),
                     model=used, source_duration=info["duration"], decisions=dec, silent_stretches=stretches,
-                    clips=[{"n": c["n"], "start": c["start"], "end": c["end"]} for c in clips])
+                    clips=[{"n": c["n"], "start": c["start"], "end": c["end"]} for c in clips], bots=bots)
 
     errors = plan.index_errors(len(words))
     if errors:
         raise SystemExit("The plan has bad word indices:\n  " + "\n  ".join(errors))
 
+    if args.resume:  # the plan keeps the guardian's marks; the term list may have grown since
+        hits = guardian.merge(hits, [h for h in plan.anonymity if h.get("source") == "ai"])
     plan.anonymity = hits
     plan.segments = compute_segments(words, plan.decisions, pacing, info["fps"], info["duration"], scenes)
     plan.final_duration = round(sum(s.duration for s in plan.segments), 3)

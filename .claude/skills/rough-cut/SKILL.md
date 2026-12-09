@@ -1,6 +1,6 @@
 ---
 name: rough-cut
-description: Editorial rules for WHAT stays in the speech (retakes, false starts, spoken notes to the editor, filler, verbal tics) and how to write plan.json keeps by word index. Use when deciding or reviewing a cut, changing the "keeps" in a plan, tuning the planner prompt (editor/ai/planner.py), or when the creator says the AI cut too much or too little.
+description: Editorial rules for WHAT stays in the speech (retakes, false starts, spoken notes to the editor, filler, verbal tics) and how to write plan.json keeps by word index. Use when deciding or reviewing a cut, changing the "keeps" in a plan, tuning the cutter bot's prompt (prompts/cutter.md), or when the creator says the AI cut too much or too little.
 ---
 
 # Rough cut: what stays

@@ -10,7 +10,7 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
-from editor.core import log, read_json, require, warn, write_json
+from editor.core import VOCABULARY, log, read_json, require, warn, write_json
 
 SENTENCE_END = (".", "?", "!", "…")
 
@@ -21,7 +21,8 @@ def transcribe(audio: Path, work: Path, whisper_model: str = "small", use_whispe
     if target.exists():
         data = read_json(target)
         fresh = target.stat().st_mtime >= audio.stat().st_mtime  # new audio (new clips, new video) → transcribe again
-        if fresh and data.get("model") == whisper_model and data.get("source") == str(audio):
+        if (fresh and data.get("model") == whisper_model and data.get("source") == str(audio)
+                and data.get("vocabulary", "") == vocabulary()[1]):
             log(f"Transcript already exists ({len(data['words'])} words), reusing it.")
             return data
 
@@ -57,7 +58,8 @@ def transcribe(audio: Path, work: Path, whisper_model: str = "small", use_whispe
     if use_whisperx:
         _align_whisperx(audio, words, sentences, language, device)
 
-    data = {"model": whisper_model, "source": str(audio), "words": words, "sentences": sentences, "scenes": []}
+    data = {"model": whisper_model, "source": str(audio), "words": words, "sentences": sentences, "scenes": [],
+            "vocabulary": vocabulary()[1]}
     write_json(target, data)
     log(f"{len(words)} words transcribed.")
     return data
@@ -119,11 +121,30 @@ def decode_16k(audio: Path):
     return np.frombuffer(proc.stdout, dtype=np.float32)
 
 
+MAX_VOCABULARY = 60  # Whisper's prompt holds ~224 tokens; more words push the context out
+
+
+def vocabulary(path: Path = VOCABULARY) -> tuple[str | None, str]:
+    """style/vocabulary.json → (initial_prompt for Whisper, the same words joined as hotwords).
+
+    Slang and technical terms the creator says ("bah", "BigQuery", game names) so Whisper spells them right.
+    Never personal terms here: this file is versioned (those go in anonymity.json)."""
+    if not path.exists():
+        return None, ""
+    words = [w.strip() for w in read_json(path).get("words", []) if str(w).strip()][:MAX_VOCABULARY]
+    if not words:
+        return None, ""
+    joined = ", ".join(words)
+    return f"Vídeo informal em português do Brasil. Termos: {joined}.", joined
+
+
 def _run_whisper(WhisperModel, name, device, compute, samples, language) -> list:
     whisper = WhisperModel(name, device=device, compute_type=compute)
+    prompt, hotwords = vocabulary()
     segments, _ = whisper.transcribe(
         samples, language=language, word_timestamps=True, vad_filter=True,
         condition_on_previous_text=False,  # avoids repeated sentences over music/silence
+        initial_prompt=prompt, hotwords=hotwords or None,
     )
     return list(segments)  # the generator runs here, so GPU errors surface inside the try
 

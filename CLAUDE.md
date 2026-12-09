@@ -15,10 +15,12 @@ editor-agent/
 │   ├── anonymity.py      the anonymity guard on the speech
 │   ├── inbox.py          `agent.py inbox`: routes anything dropped in videos/inbox/ (reference vs own footage)
 │   ├── video/            gather, clean, understand, cuts, action, assemble, publish
-│   ├── ai/               plan (the contract), planner, review, channels (reference channels)
+│   ├── ai/               plan (the contract), planner (runs the bots), bots/, review, channels
+│   │   └── bots/           guardian, cutter, effects, packaging (+ README: owners and next bots)
 │   ├── montage/          build (beat-cut TikTok edit), references (reference edits → recipes)
 │   └── fx/               graphics (captions), autofx, sfxgen, library (+ ANIMATION.md)
-├── style/              the channel's style: identity, rules, techniques, intensity, captions, references, anonymity
+├── prompts/            one versioned prompt per bot (front matter: bot, version, model, effort, owns)
+├── style/              the channel's style: identity, rules, techniques, intensity, captions, vocabulary, references, anonymity
 ├── library/            effects/ (sfx, music, particles, emojis, luts), fonts/, character/, catalog.json
 ├── references/         what the agent learned: recipes/ (versioned), edits/<topic>/, measurements/, downloads/
 ├── tests/              pytest (pure parts) + validate.py (output checks), fixtures, CHECKLIST.md
@@ -33,7 +35,10 @@ editor-agent/
   `segments` = timings, always computed by `editor/video/cuts.py`. Never edit `segments` by hand and never ask the AI for times.
 - `style/inspiration.md` — one entry per reference (what stands out, take, do differently). The creator feeds
   references so we build an ORIGINAL identity: never copy; only confirmed decisions move to `identity.md`.
-- `style/identity.md` + `rules.md` + `techniques.md` + `intensity.json` = everything the planner reads. `rules.md` wins.
+- `style/identity.md` + `rules.md` + `techniques.md` + `intensity.json` = everything the bots read. `rules.md` wins.
+- The plan is written by small bots (`editor/ai/bots/README.md`): each owns one part of plan.json, has its prompt in
+  `prompts/<bot>.md` (raise `version` on every change) and its own test in `tests/test_bots.py`. The order is code
+  (`editor/ai/planner.py`), never an AI. Every call, with the raw reply, goes to `videos/edited/<video>/log.jsonl`.
 - `tests/validate.py` — checks what the agent delivers (`env`, `folder`, `run`, `suite`, `score`).
   The output contract is in its docstring; keep it when changing the agent.
 - Skills in `.claude/skills/` cover each part of the flow — use the right skill before improvising.
