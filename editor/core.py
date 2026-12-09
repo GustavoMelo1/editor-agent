@@ -39,6 +39,7 @@ DOWNLOADS = REFERENCES / "downloads"  # reference videos, deleted after measurin
 MEASUREMENTS = REFERENCES / "measurements"  # git-ignored: holds other channels' transcripts
 RECIPES = REFERENCES / "recipes"
 
+INBOX = ROOT / "videos" / "inbox"   # drop anything here; `agent.py inbox` routes it
 INPUT = ROOT / "videos" / "raw"
 OUTPUT = ROOT / "videos" / "edited"
 TOOLS = ROOT / ".tools"

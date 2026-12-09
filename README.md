@@ -37,6 +37,7 @@ One command for everything:
 | Command | What it does |
 |---|---|
 | `python agent.py videos/raw/<video> --format tech` | edit a talking video (plan → review gate → render) |
+| `python agent.py inbox` | route everything dropped in `videos/inbox/` (references vs your footage) |
 | `python agent.py montage videos/raw/<folder> --style vivencias` | short vertical edit cut on the music's beat |
 | `python agent.py learn vivencias` | reference edits in `references/edits/vivencias/` → montage recipe |
 | `python agent.py analyze --format tech` | reference channels → `style/techniques.md` |
@@ -161,6 +162,23 @@ python agent.py videos\raw\viagem --format vlog --resume   # renders
 - **Music:** a compilation without speech everywhere needs music; the agent warns when the plan has none.
 - `review.md` gets a **Clips** table (speech and silent shots kept per clip, ⚠ when a clip disappeared).
 - Several separate files also work: `python agent.py videos\raw\a.mp4 videos\raw\b.mp4 --format vlog`.
+
+## Inbox: drop anything, the agent files it
+
+Drop videos or audio in `videos/inbox/` — loose, or inside a topic folder (`videos/inbox/ensinamentos/`) — and run
+`python agent.py inbox` (`--dry-run` to only see the decisions).
+
+- **Where it came from** (container tags + file name): a TikTok/Instagram/YouTube download is a **reference**;
+  a phone, WhatsApp or video-editor export (or a voice note) is **your footage**. Unsure files stay, with the reason.
+- **Topic:** the folder you put it in, or a local SigLIP guess from 6 frames (flagged when unsure).
+- **References** are numbered per topic (ref01, ref02...) and fingerprinted on every axis, because a reference can be
+  there for its sound, its picture or its edit: visual (light, saturation, palette, animated vs real footage), voice
+  (words/min, pauses, first word), music (tempo, loudness), edit (cuts via TransNetV2, shot length along the video,
+  beat sync, flashes). A frame sheet stays in `references/measurements/edits/<topic>/`, a draft entry goes to
+  `style/inspiration.md` ("stands out", take, do differently), and the video is deleted.
+- **Your footage** moves to `videos/raw/<date>-<topic>/` and the report says which command to run next. Nothing renders.
+
+Nothing is copied from references: they feed `style/inspiration.md`, and only what you confirm becomes `style/identity.md`.
 
 ## Montage: a TikTok/Reels edit cut on the beat
 

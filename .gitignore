@@ -1,6 +1,8 @@
 # videos: raw footage and everything the agent produces
 videos/*
 !videos/raw/
+!videos/inbox/
+videos/inbox/*
 !videos/edited/
 videos/raw/*
 videos/edited/*

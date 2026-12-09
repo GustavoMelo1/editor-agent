@@ -1,0 +1,21 @@
+{
+  "_read_me": "Measured from the reference edits in references/edits/<topic>/ (structure only). 'moods' is yours to edit: which library/effects/music/<mood> folders fit this topic.",
+  "topic": "ensinamentos",
+  "edits_measured": 1,
+  "duration_s": 83.83,
+  "shot_median_s": 4.0,
+  "shot_by_quarter_s": [
+    7.45,
+    1.7,
+    null,
+    4.0
+  ],
+  "cuts_on_beat": 0.4,
+  "cuts_on_half_beat": 0.8,
+  "flashes_per_10s": 0.0,
+  "bpm": 172.3,
+  "drop_at": 0.94,
+  "moods": [
+    "upbeat"
+  ]
+}

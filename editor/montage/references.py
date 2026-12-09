@@ -75,12 +75,29 @@ def _luma(path: Path, fps: int = 15) -> np.ndarray:
     return f[: n * 64 * 114].reshape(n, -1).mean(axis=1)
 
 
-def measure_edit(path: Path) -> dict:
-    from scenedetect import ContentDetector, detect
+_TRANSNET = None
 
+
+def detect_cuts(path: Path) -> list[float]:
+    """Cut times in seconds. TransNetV2 (a model trained on real edits) when installed: it does not mistake a
+    shaking phone or a fast pan for a cut. PySceneDetect otherwise."""
+    global _TRANSNET
+    try:
+        if _TRANSNET is None:
+            import torch
+            from transnetv2_pytorch import TransNetV2
+            _TRANSNET = TransNetV2(device="cuda" if torch.cuda.is_available() else "cpu").eval()
+        scenes = _TRANSNET.detect_scenes(str(path))
+        return [float(s["start_time"]) for s in scenes][1:]
+    except ImportError:
+        from scenedetect import ContentDetector, detect
+        scenes = detect(str(path), ContentDetector(threshold=24, min_scene_len=4))
+        return [s.get_seconds() for s, _ in scenes][1:]
+
+
+def measure_edit(path: Path) -> dict:
     duration = probe_video(path)["duration"]
-    scenes = detect(str(path), ContentDetector(threshold=24, min_scene_len=4))
-    cuts = [s.get_seconds() for s, _ in scenes][1:]
+    cuts = detect_cuts(path)
     edges = [0.0, *cuts, duration]
     shots = [b - a for a, b in zip(edges, edges[1:]) if b > a]
 
@@ -123,7 +140,8 @@ def _med(values: list) -> float | None:
 
 
 def write_recipe(topic: str) -> Path | None:
-    rows = [read_json(p) for p in sorted((EDIT_MEASUREMENTS / topic).glob("*.json"))]
+    rows = [r for r in (read_json(p) for p in sorted((EDIT_MEASUREMENTS / topic).glob("*.json")))
+            if "shot_median_s" in r]  # audio-only references have no edit numbers
     if not rows:
         return None
     target = RECIPES / f"montage_{topic}.json"

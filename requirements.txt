@@ -13,6 +13,19 @@ opencv-python         # scenedetect's video backend
 # Tests and validation
 pytest
 
+# Local models (inbox, montage, identity). torch with CUDA:
+#   pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu128
+numpy
+scipy
+beat-this            # beat/downbeat tracking (MIT)
+open-clip-torch      # SigLIP: topic and look of frames, locally (MIT)
+timm
+transnetv2-pytorch   # shot boundaries in reference edits (MIT)
+librosa
+transformers<5       # msclap needs the 4.x tokenizer API
+# msclap             # CLAP music mood (MIT): pip install --no-deps msclap torchlibrosa (its numpy<2 pin is stale)
+# deface             # face blur for anonymity (MIT)
+
 # Optional — install when the need shows up
 # nvidia-cublas-cu12 nvidia-cudnn-cu12   # Whisper on an NVIDIA GPU (~1 GB); the agent finds the DLLs by itself
 # opentimelineio      # DaVinci timeline (.otio). No Windows wheel for Python 3.14 yet: needs Python 3.12/3.13

@@ -13,6 +13,7 @@ editor-agent/
 ├── editor/             the code — editor/core.py holds EVERY project path (never write ROOT / "..." elsewhere)
 │   ├── core.py           paths, ffmpeg, Claude (`claude -p`)
 │   ├── anonymity.py      the anonymity guard on the speech
+│   ├── inbox.py          `agent.py inbox`: routes anything dropped in videos/inbox/ (reference vs own footage)
 │   ├── video/            gather, clean, understand, cuts, action, assemble, publish
 │   ├── ai/               plan (the contract), planner, review, channels (reference channels)
 │   ├── montage/          build (beat-cut TikTok edit), references (reference edits → recipes)
@@ -21,7 +22,7 @@ editor-agent/
 ├── library/            effects/ (sfx, music, particles, emojis, luts), fonts/, character/, catalog.json
 ├── references/         what the agent learned: recipes/ (versioned), edits/<topic>/, measurements/, downloads/
 ├── tests/              pytest (pure parts) + validate.py (output checks), fixtures, CHECKLIST.md
-├── videos/             raw/ (what goes in) and edited/<video>/ (what comes out) — git-ignored
+├── videos/             inbox/ (drop anything), raw/ (your footage), edited/<video>/ (results) — git-ignored
 └── .tools/             ffmpeg build — git-ignored
 ```
 
@@ -30,6 +31,8 @@ editor-agent/
   `agent.py analyze` — studies the reference channels and writes `style/techniques.md`.
 - `editor/ai/plan.py` — the **contract** (plan.json). `decisions` = what stays, by word index (AI or human);
   `segments` = timings, always computed by `editor/video/cuts.py`. Never edit `segments` by hand and never ask the AI for times.
+- `style/inspiration.md` — one entry per reference (what stands out, take, do differently). The creator feeds
+  references so we build an ORIGINAL identity: never copy; only confirmed decisions move to `identity.md`.
 - `style/identity.md` + `rules.md` + `techniques.md` + `intensity.json` = everything the planner reads. `rules.md` wins.
 - `tests/validate.py` — checks what the agent delivers (`env`, `folder`, `run`, `suite`, `score`).
   The output contract is in its docstring; keep it when changing the agent.

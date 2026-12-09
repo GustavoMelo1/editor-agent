@@ -221,6 +221,7 @@ def learn_cmd(argv: list[str]) -> None:
 
 COMMANDS = """commands:
   agent.py <video|folder> --format F   edit a video (or a folder of clips) in the channel's style
+  agent.py inbox                       route every video dropped in videos/inbox/ (references vs your footage)
   agent.py montage <folder>            short edit cut on the music's beat (TikTok/Reels)
   agent.py learn <topic|all>           reference edits → montage recipe
   agent.py analyze --format F          reference channels → style/techniques.md
@@ -236,6 +237,13 @@ def main(argv: list[str]) -> None:
     if argv and argv[0] == "analyze":
         from editor.ai import channels
         return channels.main(argv[1:])
+    if argv and argv[0] == "inbox":
+        from editor import inbox
+        p = argparse.ArgumentParser(prog="agent.py inbox",
+                                    description="Route every video in videos/inbox/: references are measured, your footage is filed.")
+        p.add_argument("--dry-run", action="store_true", help="only report what would happen")
+        inbox.run_inbox(p.parse_args(argv[1:]).dry_run)
+        return
     if argv and argv[0] == "library":
         from editor.fx import library
         return library.main(argv[1:])
