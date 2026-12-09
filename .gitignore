@@ -1,0 +1,44 @@
+# videos: raw footage and everything the agent produces
+videos/*
+!videos/raw/
+!videos/edited/
+videos/raw/*
+videos/edited/*
+!videos/**/.gitkeep
+tests/fixtures/
+*.mp4
+*.mov
+*.mkv
+*.wav
+
+# references: other people's videos, transcripts and links (never publish other people's lines).
+# Only the recipes and the READMEs are versioned.
+references/downloads/*
+references/measurements/*
+references/edits/**/*.*
+!references/**/.gitkeep
+!references/edits/README.md
+
+# library: sounds and music are free to USE, usually not free to REDISTRIBUTE in a public repo.
+# Only the folder layout and the docs go into git; LICENSES.md says where each file came from.
+# Fonts (OFL) are rebuilt by `python agent.py library` instead of living in git.
+library/effects/**/*.*
+!library/effects/**/.gitkeep
+!library/effects/*.md
+library/fonts/**/*.*
+.cache_assets/
+
+# secrets and personal data
+.env
+style/anonymity.json
+
+# local tools (ffmpeg build unzipped in .tools/)
+.tools/*
+!.tools/README.md
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/

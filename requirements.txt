@@ -1,0 +1,20 @@
+# Core (Phase 0)
+anthropic>=1.0        # the planner (needs a version with fallbacks and output_config)
+pydantic>=2.7         # validates plan.json
+faster-whisper>=1.1   # local, free transcription
+pysubs2>=1.7          # .ass captions
+Pillow>=10            # thumbnail
+
+# Analyzer (Phase 1)
+yt-dlp
+scenedetect>=0.6
+opencv-python         # scenedetect's video backend
+
+# Tests and validation
+pytest
+
+# Optional — install when the need shows up
+# nvidia-cublas-cu12 nvidia-cudnn-cu12   # Whisper on an NVIDIA GPU (~1 GB); the agent finds the DLLs by itself
+# opentimelineio      # DaVinci timeline (.otio). No Windows wheel for Python 3.14 yet: needs Python 3.12/3.13
+# whisperx            # tighter word timings (--whisperx); pulls in torch, heavy
+# deepfilternet       # voice noise removal (otherwise ffmpeg's afftdn is used)
