@@ -1,0 +1,137 @@
+category,name,url,license,attribution,monetization,signup,notes
+Fonts,Alibaba PuHuiTi (阿里巴巴普惠体),https://www.alibabafonts.com/,Alibaba PuHuiTi License (free commercial use),not-required,allowed,required,"Vendor opens commercial use to all individuals and merchants; the full agreement was unreachable, so verify before redistributing."
+Fonts,Bunny Fonts,https://fonts.bunny.net/,OFL,not-required,allowed,not-required,
+Fonts,Font Library,https://fontlibrary.org/,OFL / CC (per family),varies,allowed,not-required,
+Fonts,Font Squirrel,https://www.fontsquirrel.com/,Various free licenses,not-required,allowed,not-required,
+Fonts,Fontshare,https://www.fontshare.com/,ITF Free Font License,not-required,allowed,not-required,
+Fonts,Fontsource,https://fontsource.org/,OFL / Apache / MIT (per family); tooling under MIT,varies,allowed,not-required,"Font licenses follow each family (mostly OFL); the platform itself is MIT, and files are self-hosted."
+Fonts,Google Fonts,https://fonts.google.com/,OFL / Apache 2.0 / UFL (per family),not-required,allowed,not-required,
+Fonts,LXGW WenKai (霞鹜文楷),https://github.com/lxgw/LxgwWenKai,SIL Open Font License 1.1,not-required,allowed,not-required,
+Fonts,MiSans,https://hyperos.mi.com/font/,MiSans Font License (free commercial use),not-required,allowed,not-required,Official page states global free commercial use; no attribution required.
+Fonts,Pretendard,https://github.com/orioncactus/pretendard,SIL Open Font License 1.1,not-required,allowed,not-required,
+Fonts,Sarasa Gothic (更纱黑体),https://github.com/be5invis/Sarasa-Gothic,SIL Open Font License 1.1,not-required,allowed,not-required,
+Fonts,Smiley Sans (得意黑),https://atelier-anchor.com/typefaces/smiley-sans,SIL Open Font License 1.1,not-required,allowed,not-required,
+Fonts,Source Han Sans (思源黑体),https://github.com/adobe-fonts/source-han-sans,SIL Open Font License 1.1,not-required,allowed,not-required,
+Fonts,Source Han Serif (思源宋体),https://github.com/adobe-fonts/source-han-serif,SIL Open Font License 1.1,not-required,allowed,not-required,
+Fonts,The League of Moveable Type,https://www.theleagueofmoveabletype.com/,OFL,not-required,allowed,not-required,
+Fonts,Use & Modify,https://usemodify.com/,OFL / open licenses (per family),not-required,allowed,not-required,
+Fonts,Velvetyne,https://velvetyne.fr/,OFL / custom open licenses,not-required,allowed,not-required,
+Fonts,1001 Fonts,https://www.1001fonts.com/,Various (per font),varies,varies,not-required,
+Fonts,DaFont,https://www.dafont.com/,Various (per font),varies,varies,not-required,Always check the per-font license file before commercial use.
+Fonts,Open Foundry,https://open-foundry.com/,Various open licenses (per font),varies,varies,not-required,Site FAQ: commercial use depends on each font's own licence and some have restrictions — read it before client work.
+Fonts,free-font (CJK),https://github.com/jaywcjlove/free-font,Various (per font),varies,varies,not-required,"Chinese-language list; mostly OFL, but a few fonts are personal-use-only, CC BY-NC or need authorization — check each font's license tag."
+Graphics & Icons,3dicons,https://3dicons.co/,CC0,not-required,allowed,not-required,
+Graphics & Icons,Absurd Design,https://absurd.design/,Absurd Design License,varies,allowed,not-required,Check the current license terms for attribution rules.
+Graphics & Icons,Blush,https://blush.design/,Blush Free License,not-required,allowed,required,"No credit needed. Not allowed: reselling or redistributing the art, or using it as the basis for merchandise."
+Graphics & Icons,Bootstrap Icons,https://icons.getbootstrap.com/,MIT,not-required,allowed,not-required,
+Graphics & Icons,Boxicons,https://boxicons.com/,Icons CC BY 4.0 (attribution waived); fonts OFL 1.1; code MIT,not-required,allowed,not-required,"The icons are CC BY 4.0 but the author waives credit: ""Attribution is not required but is appreciated."" Font files are OFL 1.1, code MIT."
+Graphics & Icons,Devicon,https://devicon.dev/,MIT,not-required,allowed,not-required,
+Graphics & Icons,DrawKit,https://www.drawkit.com/,DrawKit Free License (per pack),not-required,allowed,not-required,
+Graphics & Icons,Eva Icons,https://akveo.github.io/eva-icons/,MIT,not-required,allowed,not-required,
+Graphics & Icons,Feather Icons,https://feathericons.com/,MIT,not-required,allowed,not-required,
+Graphics & Icons,Font Awesome Free,https://fontawesome.com/icons/free,"Icons CC BY 4.0, code MIT",required,allowed,not-required,"Free-tier icons are CC BY 4.0, so credit Font Awesome with a link; the code and fonts are MIT/OFL."
+Graphics & Icons,Game-icons.net,https://game-icons.net/,CC BY 3.0,required,allowed,not-required,Attribution (link to game-icons.net) is required; icons are free for commercial projects.
+Graphics & Icons,Heroicons,https://heroicons.com/,MIT,not-required,allowed,not-required,
+Graphics & Icons,Humaaans,https://www.humaaans.com/,CC0,not-required,allowed,not-required,
+Graphics & Icons,IRA Design,https://iradesign.io/,IRA Design License (free),varies,allowed,not-required,
+Graphics & Icons,Iconoir,https://iconoir.com/,MIT,not-required,allowed,not-required,
+Graphics & Icons,Ionicons,https://ionic.io/ionicons,MIT,not-required,allowed,not-required,
+Graphics & Icons,Lucide,https://lucide.dev/,ISC,not-required,allowed,not-required,
+Graphics & Icons,Lucide Animated,https://lucide-animated.com/,MIT,not-required,allowed,not-required,
+Graphics & Icons,ManyPixels Illustration Gallery,https://www.manypixels.co/gallery,ManyPixels License,not-required,allowed,not-required,Cannot be resold or redistributed as stock.
+Graphics & Icons,Material Design Icons (Pictogrammers),https://pictogrammers.com/library/mdi/,Pictogrammers Free License (icons Apache 2.0),not-required,allowed,not-required,
+Graphics & Icons,Material Symbols,https://fonts.google.com/icons,Apache 2.0,not-required,allowed,not-required,
+Graphics & Icons,Noto Emoji,https://github.com/googlefonts/noto-emoji,SIL OFL 1.1,not-required,allowed,not-required,GitHub LICENSE verified as OFL-1.1: free to use and embed including commercially; the font itself may not be sold standalone.
+Graphics & Icons,Octicons,https://primer.style/octicons/,MIT,not-required,allowed,not-required,
+Graphics & Icons,Open Doodles,https://www.opendoodles.com/,CC0,not-required,allowed,not-required,
+Graphics & Icons,Open Peeps,https://www.openpeeps.com/,CC0,not-required,allowed,not-required,
+Graphics & Icons,OpenMoji,https://openmoji.org/,CC BY-SA 4.0,required,allowed,not-required,Attribution required; derivative emoji collections must keep the same CC BY-SA terms.
+Graphics & Icons,Openclipart,https://openclipart.org/,CC0,not-required,allowed,not-required,
+Graphics & Icons,Oreo Doodle Icons,https://doodle.oreoui.com/,MIT,not-required,allowed,not-required,The free icons are MIT on GitHub and npm (@oreo-design/doodle-icons); the separate paid Pro set is not part of this entry.
+Graphics & Icons,Phosphor Icons,https://phosphoricons.com/,MIT,not-required,allowed,not-required,
+Graphics & Icons,Radix Icons,https://www.radix-ui.com/icons,MIT,not-required,allowed,not-required,
+Graphics & Icons,Remix Icon,https://remixicon.com/,Apache 2.0,not-required,allowed,not-required,
+Graphics & Icons,SVGL,https://svgl.app/,MIT,not-required,allowed,not-required,
+Graphics & Icons,Simple Icons,https://simpleicons.org/,CC0,not-required,allowed,not-required,
+Graphics & Icons,Storyset by Freepik,https://storyset.com/,Storyset by Freepik License,required,allowed,not-required,Always credit Storyset when using the free illustrations; a Flaticon Premium license removes that requirement.
+Graphics & Icons,System UIcons,https://systemuicons.com/,"Free use, no attribution (the site's own terms)",not-required,allowed,not-required,"The site states its own terms rather than naming a licence: ""Use how you want, without attribution."""
+Graphics & Icons,Tabler Icons,https://tabler.io/icons,MIT,not-required,allowed,not-required,
+Graphics & Icons,Twemoji,https://github.com/jdecked/twemoji,CC BY 4.0 (graphics) / MIT (code),required,allowed,not-required,Community-maintained fork of Twitter's Twemoji. Artwork requires attribution; the code is MIT.
+Graphics & Icons,UXWing,https://uxwing.com/,"Site licence (commercial use, no attribution)",not-required,allowed,not-required,Reselling the icons is not permitted; brand logos and icon names follow a separate section of the licence.
+Graphics & Icons,Use Animations,https://useanimations.com/,CC BY (free files),required,allowed,not-required,Free files are CC BY unless stated otherwise; commercial use in web and mobile apps is explicitly permitted.
+Graphics & Icons,bioicons,https://bioicons.com/,Various open licenses (per icon),varies,allowed,not-required,Mixed CC0 / CC BY / CC BY-SA / MIT — the BY and BY-SA subsets need credit; each icon's license is listed on site.
+Graphics & Icons,illlustrations,https://illlustrations.co/,MIT,not-required,allowed,not-required,
+Graphics & Icons,typicons.font,https://www.s-ings.com/typicons/,Fonts SIL OFL 1.1; artwork CC BY-SA,required,allowed,not-required,"Split licence: font files are SIL OFL 1.1 while the artwork is CC BY-SA, so credit is required."
+Graphics & Icons,unDraw,https://undraw.co/illustrations,unDraw License,not-required,allowed,not-required,
+Graphics & Icons,Flaticon,https://www.flaticon.com/,Flaticon Free License,required,conditional,required,Free downloads need attribution; Premium removes it and lifts the free-user cap on edited icons per collection.
+Graphics & Icons,Iconify,https://icon-sets.iconify.design/,Per-set open licenses,varies,varies,not-required,
+Graphics & Icons,Icons8,https://icons8.com/icons,Icons8 Free License,required,conditional,not-required,"Free tier needs a visible link to icons8.com wherever the asset appears — footer, app About/Settings, game credits or the listing."
+Graphics & Icons,Magnific (formerly Freepik),https://www.magnific.com/,Magnific License (free tier),required,conditional,required,"Renamed from Freepik (2026). Free tier needs a visible 'Designed by Freepik' credit link, 10 stock downloads/day; the pricing page also calls the free plan personal-use-only."
+Graphics & Icons,SVG Repo,https://www.svgrepo.com/,Various (per item),varies,varies,not-required,
+Graphics & Icons,The Noun Project,https://thenounproject.com/,Free with attribution (paid removes it),required,conditional,required,Free-account downloads require attribution; attribution-free downloads are a Noun Pro benefit.
+Graphics & Icons,Vecteezy,https://www.vecteezy.com/free-vector,Vecteezy Free License,required,conditional,required,
+Music,Audionautix,https://audionautix.com/,CC BY 4.0,required,allowed,not-required,Commercial use is allowed as long as credit is given to Jason Shaw (audionautix.com).
+Music,Ende (formerly Filmmusic.io),https://ende.app/en,CC BY 4.0,required,allowed,not-required,"Renamed from filmmusic.io. CC BY 4.0 with commercial use allowed; download opens a 'License ticket' step, account requirement unverified."
+Music,FreePD,https://freepd.com/,Public Domain,not-required,allowed,not-required,
+Music,Incompetech,https://incompetech.com/music/royalty-free/,CC BY 4.0 (paid no-attribution license available),required,allowed,not-required,"Credit must be visible: ""Track Title"" — Kevin MacLeod (incompetech.com), CC BY 4.0. Monetized videos are explicitly allowed."
+Music,Mikael Hellman,https://mikaelhellman.com/,CC BY 4.0,required,allowed,not-required,"Every track is checked by hand against YouTube Content ID, with the date shown on its page; anything registered is removed rather than flagged. Some tracks are AI-assisted, and each page says which."
+Music,Mixkit Music,https://mixkit.co/free-stock-music/,Mixkit Stock License (Free),not-required,allowed,not-required,
+Music,Musopen,https://musopen.org/,Public Domain / various,not-required,allowed,not-required,Most recordings are public domain; verify the license on each item.
+Music,NoCopyrightSounds (NCS),https://ncs.io/,NCS Usage Policy,required,allowed,not-required,"Credit the track title, artist and NCS link; policy covers monetized YouTube and Twitch."
+Music,Pixabay Music,https://pixabay.com/music/,Pixabay Content License,not-required,allowed,not-required,
+Music,Pretzel Rocks,https://www.pretzel.rocks/,Pretzel Free License,required,allowed,required,Free tier requires on-stream attribution; paid tier removes it.
+Music,Scott Buckley,https://www.scottbuckley.com.au/library/,CC BY 4.0,required,allowed,not-required,Credit Scott Buckley in your video description; missing credits have triggered YouTube copyright claims.
+Music,Soundimage.org,https://soundimage.org/,Custom free license (attribution required),required,allowed,not-required,Attribution page requires crediting the author in the game/video/podcast description; tracks are free for commercial projects.
+Music,StreamBeats,https://www.streambeats.com/,Free (custom StreamBeats license),not-required,allowed,not-required,Available on major streaming platforms; designed to be DMCA-safe.
+Music,Thematic,https://hellothematic.com/,Thematic License,required,allowed,required,Each track used needs its credit link in your description.
+Music,Tunetank,https://tunetank.com/,Tunetank license (free tier),varies,allowed,required,License page allows free commercial use; check each track's terms and be aware channels may need whitelisting to avoid copyright claims.
+Music,Uppbeat,https://uppbeat.io/,Uppbeat Free License,required,allowed,required,Free account has a monthly download cap and requires pasting the credit link.
+Music,YouTube Audio Library,https://www.youtube.com/audiolibrary,YouTube Audio Library License (some tracks CC-BY),varies,allowed,required,Some tracks require attribution exactly as shown in the library.
+Music,Bensound,https://www.bensound.com/,Bensound Free License,required,conditional,not-required,Free license covers online videos with credit; some tracks are Pro-only.
+Music,Chosic,https://www.chosic.com/free-music/all/,Various (per track),varies,varies,not-required,
+Music,Free Music Archive,https://freemusicarchive.org/,Various CC licenses,varies,varies,not-required,Filter by license; some tracks are NonCommercial or NoDerivatives.
+Music,Purple Planet,https://www.purple-planet.com/,Purple Planet Free License,required,conditional,not-required,Free for YouTube and online video with credit; other uses need a paid license.
+Music,ccMixter,https://ccmixter.org/,Various CC licenses,varies,varies,not-required,
+Sound Effects,99Sounds,https://99sounds.org/,99Sounds license (royalty-free),not-required,allowed,not-required,"License page allows unlimited commercial use without credit, but the files may not be resold or redistributed on their own, nor used to build white-noise or sleep-sound apps."
+Sound Effects,DailySounds,https://dailysounds.org/,DailySounds Sound License,not-required,allowed,unknown,"Sign-up unknown: downloads unverified from a clean environment. Clips naming a film, brand or celebrity are fan-made/meme-style; judge commercial use yourself. No resale, redistribution or Content ID."
+Sound Effects,Hearthlight 00: Free Cozy Sound Effects Sampler,https://csaf.itch.io/hearthlight-00-free-cozy-sound-effects-sampler,Hearthlight sampler licence (custom royalty-free),not-required,allowed,not-required,"Commercial games, video, streams and client work allowed without credit; audio files may not be resold as sounds. Licence verified in the maintainer's public repo (itch.io unreachable here)."
+Sound Effects,Kenney Audio,https://kenney.nl/assets?type=audio,CC0,not-required,allowed,not-required,
+Sound Effects,Mixkit Sound Effects,https://mixkit.co/free-sound-effects/,Mixkit Sound Effects Free License,not-required,allowed,not-required,
+Sound Effects,Pixabay Sound Effects,https://pixabay.com/sound-effects/,Pixabay Content License,not-required,allowed,not-required,
+Sound Effects,SFXMint,https://sfxmint.com/,CC0,not-required,allowed,not-required,Library sounds are CC0; the separate AI generation feature has its own pricing — preview sounds before shipping.
+Sound Effects,Sonniss GDC Audio Bundles,https://sonniss.com/gameaudiogdc,Royalty-free (Sonniss GDC license),not-required,allowed,not-required,
+Sound Effects,Soundza,https://soundza.com/,Soundza Standard License,not-required,allowed,required,"Downloads need a free account after the first three. May not redistribute sounds as standalone files, resell them, or use them to train AI models."
+Sound Effects,BBC Sound Effects,https://sound-effects.bbcrewind.co.uk/,"RemArc/BBC License (personal, educational, research only)",not-required,not-allowed,not-required,NOT free for commercial or monetized content; great for learning and research.
+Sound Effects,Freesfx.co.uk,https://www.freesfx.co.uk/,freesfx.co.uk License,required,conditional,not-required,"Free for commercial and broadcast use, but the credit must include the freesfx.co.uk URL."
+Sound Effects,Freesound,https://freesound.org/,Various CC licenses (per sound),varies,varies,required,Filter by license; CC-BY sounds need credit in your description.
+Sound Effects,Orange Free Sounds,https://orangefreesounds.com/,Various CC licenses,varies,varies,not-required,
+Sound Effects,SoundBible,https://soundbible.com/,CC0 / CC-BY (per sound),varies,varies,not-required,
+Sound Effects,Tabletop Audio,https://tabletopaudio.com/,CC BY-NC-ND 4.0,required,not-allowed,not-required,NonCommercial only: fine for personal and non-monetized use.
+Sound Effects,ZapSplat,https://www.zapsplat.com/,ZapSplat Free License,required,conditional,required,Gold membership removes attribution and raises quality limits.
+Stock Footage,Beachfront B-Roll,https://www.beachfrontbroll.com/,Free (custom),not-required,allowed,not-required,Credit appreciated but not required; no reselling as stock.
+Stock Footage,Coverr,https://coverr.co/,Coverr License,not-required,allowed,not-required,
+Stock Footage,DVIDS,https://www.dvidshub.net/,Public Domain (US Government works),not-required,allowed,not-required,Identifiable people may not be shown endorsing anything.
+Stock Footage,Dareful,https://www.dareful.com/,CC BY 4.0,required,allowed,not-required,"Credit by linking back, e.g. ""Video courtesy of Dareful"" plus a link to the clip page."
+Stock Footage,Life of Vids,https://www.lifeofvids.com/,Life of Vids License (free),not-required,allowed,not-required,
+Stock Footage,Mazwai,https://mazwai.com/,CC BY 3.0 / Mazwai License (per clip),varies,allowed,not-required,
+Stock Footage,Mixkit Video,https://mixkit.co/free-stock-video/,Mixkit Stock License (Free),not-required,allowed,not-required,
+Stock Footage,NASA Image and Video Library,https://images.nasa.gov/,Public Domain (with minor exceptions),not-required,allowed,not-required,NASA media is generally not copyrightable; identifiable people need care.
+Stock Footage,Pexels Videos,https://www.pexels.com/videos/,Pexels License,not-required,allowed,not-required,
+Stock Footage,Pixabay Videos,https://pixabay.com/videos/,Pixabay Content License,not-required,allowed,not-required,
+Stock Footage,Pond5 Public Domain Project,https://www.pond5.com/free,Public Domain,not-required,allowed,required,
+Stock Footage,Prelinger Archives,https://archive.org/details/prelinger,Public Domain (mostly),not-required,allowed,not-required,
+Stock Footage,SplitShire,https://www.splitshire.com/,SplitShire License (free),not-required,allowed,not-required,No redistribution as stock.
+Stock Footage,Vidsplay,https://www.vidsplay.com/,Vidsplay License,not-required,allowed,not-required,Cannot be redistributed as stock footage elsewhere.
+Stock Footage,ESA Multimedia,https://www.esa.int/ESA_Multimedia/Videos,ESA terms; some items CC BY-SA 3.0 IGO,required,conditional,not-required,"Free for educational, editorial and informational use with a credit; entertainment, advertising and merchandise need ESA's written authorisation."
+Stock Footage,Videezy,https://www.videezy.com/,Videezy License,varies,conditional,required,"Standard clips are free for commercial use with attribution, but each download costs a credit, so an account is required."
+Stock Footage,Videvo,https://www.videvo.net/,Videvo License / CC BY 3.0 (per asset),varies,varies,optional,Watch the per-asset license label; CC-BY items require attribution.
+Video Production,Envato Free Files,https://elements.envato.com/free-files,Envato free-file license,not-required,allowed,required,Each month's free files carry the standard Envato license; check the download page.
+Video Production,FreshLuts,https://freshluts.com/,Various (community uploads),varies,allowed,not-required,Community uploads: check the usage rights of each LUT.
+Video Production,IWLTBAP Free LUTs,https://iwltbap.com/free-luts/,Free (IWLTBAP),not-required,allowed,required,
+Video Production,LUTify.me Free LUTs,https://lutify.me/free-luts/,CC BY-SA 4.0 (free downloads),required,allowed,required,CC BY-SA: credit is required and derivatives must carry the same licence. Downloads go through a free fylm.ai Lite account.
+Video Production,Mixkit Templates,https://mixkit.co/free-after-effects-templates/,Mixkit License,not-required,allowed,not-required,
+Video Production,Motion Array,https://motionarray.com/,Motion Array royalty-free license,not-required,allowed,required,Free assets sit behind the on-site Free filter plus a free account; the free plan caps monthly downloads.
+Video Production,FootageCrate,https://footagecrate.com/,FootageCrate Free License,not-required,conditional,required,Free tier: 5 downloads/day; commercial use allowed within limits.
+Video Production,Fujifilm Camera Profiles,https://github.com/abpy/FujifilmCameraProfiles,CC BY-NC-SA 4.0 (the profiles; graded photos are your own work),required,conditional,not-required,"CC BY-NC-SA 4.0 on the profiles: credit, share derivatives alike, no resale. The repository states photos graded with them are your own work, so the licence covers the profiles, not your output."
+Video Production,MotionElements,https://www.motionelements.com/free/stock-footage,MotionElements Free License,not-required,varies,required,Free items rotate weekly; check the license per item.
+Video Production,Velosofy,https://www.velosofy.com/,Various (per template),varies,varies,optional,
