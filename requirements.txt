@@ -22,6 +22,7 @@ open-clip-torch      # SigLIP: topic and look of frames, locally (MIT)
 timm
 transnetv2-pytorch   # shot boundaries in reference edits (MIT)
 librosa
+rapidocr             # finds on-screen text in reference videos, locally (Apache-2.0)
 transformers<5       # msclap needs the 4.x tokenizer API
 # msclap             # CLAP music mood (MIT): pip install --no-deps msclap torchlibrosa (its numpy<2 pin is stale)
 # deface             # face blur for anonymity (MIT)

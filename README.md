@@ -64,6 +64,7 @@ One command for everything:
 | Learn from corrections | `agent.py review` | Done |
 | Reference analyzer | `agent.py analyze` | Done |
 | Montage: beat-cut TikTok/Reels edit from a folder of clips | `editor/montage/build.py` | Done (`agent.py montage`) |
+| How a reference works (watcher bot → `style/inspiration.md`, for you to choose from) | `editor/ai/bots/watcher.py`, `editor/montage/look.py` | Done (`agent.py learn` / `inbox`) |
 | Montage recipes from reference edits per topic | `editor/montage/references.py` | Done (`agent.py learn`) |
 | Validation (technical + human checklist) | `tests/` | Done |
 | Animation (character, rough.js, vivus) | `editor/fx/ANIMATION.md` | Contract done; Motion Canvas project is Phase 3+ |

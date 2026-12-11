@@ -32,6 +32,15 @@ the video and gets a flag. The guardian's marks are removed by code, whatever th
 Code also drops a hook that plays a marked or cut word, or that does not last 2 to 15 s, and leaves a flag.
 The `anonymity.json` term list also always runs, and it is never sent to the AI.
 
+## Outside the plan
+
+| Bot | Owns | Reads | If it fails |
+|---|---|---|---|
+| watcher | drafts in `style/inspiration.md` | frames, speech and sound of a REFERENCE video (`agent.py learn` / `inbox`) | the video is kept, to try again |
+
+No bot reads the watcher's output. The creator picks an idea, it moves to `style/identity.md`, and only then it
+reaches the videos.
+
 ## Next, in this order (each one only when the previous ones are stable)
 
 | Bot | Would own | Solves |

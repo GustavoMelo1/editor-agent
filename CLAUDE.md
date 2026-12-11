@@ -16,8 +16,8 @@ editor-agent/
 │   ├── inbox.py          `agent.py inbox`: routes anything dropped in videos/inbox/ (reference vs own footage)
 │   ├── video/            gather, clean, understand, cuts, action, assemble, publish
 │   ├── ai/               plan (the contract), planner (runs the bots), bots/, review, channels
-│   │   └── bots/           guardian, cutter, effects, packaging (+ README: owners and next bots)
-│   ├── montage/          build (beat-cut TikTok edit), references (reference edits → recipes)
+│   │   └── bots/           guardian, cutter, effects, packaging, watcher (+ README: owners and next bots)
+│   ├── montage/          build (beat-cut TikTok edit), references (reference edits → recipes), look (what they look like)
 │   └── fx/               graphics (captions), autofx, sfxgen, library (+ ANIMATION.md)
 ├── prompts/            one versioned prompt per bot (front matter: bot, version, model, effort, owns)
 ├── style/              the channel's style: identity, rules, techniques, intensity, captions, vocabulary, references, anonymity
@@ -56,5 +56,6 @@ editor-agent/
 
 ## Tests
 
-- `python -m pytest tests` — pure parts (cuts, anonymity, captions, plan, configs). No ffmpeg, no AI.
+- `python -m pytest tests` — pure parts (cuts, anonymity, captions, plan, configs). No AI; no ffmpeg except the
+  watcher's synthetic video (skipped without it).
 - `python tests/validate.py suite` — synthetic videos end to end (needs ffmpeg; uses the AI only if a key is set).

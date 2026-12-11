@@ -7,8 +7,8 @@ For every file:
    plus how much speech it has (faster-whisper tiny on the first 90 s).
 3. Route it:
    - reference → references/edits/<topic>/, measured (structure only), a contact sheet of frames kept in
-     references/measurements/edits/<topic>/ for style review, a draft entry in style/inspiration.md,
-     and the video deleted (project rule). The topic's montage recipe is rebuilt.
+     references/measurements/edits/<topic>/ for style review, draft entries in style/inspiration.md (one of them
+     by the watcher bot: how the video works), and the video deleted (project rule). The topic's montage recipe is rebuilt.
    - own footage → videos/raw/<date>-<topic>/ (one folder per topic per run) and the command to run next.
      Nothing is rendered: the review gate stays.
    - unsure → stays in the inbox; the report says why.
@@ -294,7 +294,8 @@ def _lufs(path: Path) -> float | None:
     return float(found[-1]) if found else None
 
 
-def handle_reference(path: Path, topic: str, fp: dict, is_video: bool) -> str:
+def handle_reference(path: Path, topic: str, fp: dict, is_video: bool, no_ai: bool = False) -> str:
+    from editor.ai.bots import watcher
     from editor.montage import references
     from editor.montage.build import beats
     folder = references.EDITS / topic
@@ -307,7 +308,7 @@ def handle_reference(path: Path, topic: str, fp: dict, is_video: bool) -> str:
     fp["music"] = {"bpm": beats(target)["bpm"], "lufs": _lufs(target)}
     if is_video:
         edit = references.measure_edit(target)
-        edit.pop("_cuts", None)
+        cuts = edit.pop("_cuts", None)
         fp["edit"] = edit
         _contact_sheet(target, edit["duration"], out / f"{ref}.jpg")   # for style review; git-ignored
     fp["highlights"] = highlights(fp)
@@ -315,7 +316,8 @@ def handle_reference(path: Path, topic: str, fp: dict, is_video: bool) -> str:
     write_json(out / f"{ref}.json", {"file": target.name, **fp.get("edit", {}), "fingerprint": fp})
     with open(ROOT / "style" / "inspiration.md", "a", encoding="utf-8") as f:
         f.write(_inspiration_entry(topic, ref, fp))
-    target.unlink()  # project rule: reference videos are deleted after measuring
+    if not is_video or watcher.watch(target, topic, ref, cuts, no_ai):
+        target.unlink()  # project rule: reference videos are deleted after measuring
     if is_video:
         references.write_recipe(topic)
     return f"{ref}: " + (" · ".join(fp["highlights"][:2]) or "measured")
@@ -348,7 +350,7 @@ def inbox_files() -> list[tuple[Path, str | None]]:
     return out
 
 
-def run_inbox(dry_run: bool = False) -> Path | None:
+def run_inbox(dry_run: bool = False, no_ai: bool = False) -> Path | None:
     INBOX.mkdir(parents=True, exist_ok=True)
     files = inbox_files()
     if not files:
@@ -387,7 +389,7 @@ def run_inbox(dry_run: bool = False) -> Path | None:
         elif kind == "reference":
             fp = {"visual": visual_stats(images, looker), "voice": voice} if is_video else {"voice": voice}
             fp = {k: v for k, v in fp.items() if v}
-            row["action"] = handle_reference(f, d["topic"], fp, is_video)
+            row["action"] = handle_reference(f, d["topic"], fp, is_video, no_ai)
         else:
             folder = handle_own(f, d["topic"], batch)
             own_decisions.setdefault(folder, []).append(d)

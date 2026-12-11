@@ -4,8 +4,8 @@
         *.mp4                          edits you saved yourself (TikTok: Share → Save video)
         links.txt                      and/or links, one per line (downloaded with yt-dlp)
 
-`python agent.py learn vivencias` (or `learn all`) measures every edit of the topic, deletes the
-video (the measurement stays), and writes references/recipes/montage_<topic>.json, which
+`python agent.py learn vivencias` (or `learn all`) measures every edit of the topic, explains how it
+works (the watcher bot → style/inspiration.md), deletes the video (the measurement stays), and writes references/recipes/montage_<topic>.json, which
 `agent.py montage <folder> --style <topic>` follows.
 
 Only structure is measured — cut timing, rhythm against the beat, flashes, length, where the drop falls,
@@ -165,7 +165,9 @@ def write_recipe(topic: str) -> Path | None:
     return target
 
 
-def analyze_topic(topic: str, keep: bool = False, cookies: str | None = None) -> Path | None:
+def analyze_topic(topic: str, keep: bool = False, cookies: str | None = None, no_ai: bool = False) -> Path | None:
+    from editor.ai.bots import watcher
+
     folder = EDITS / topic
     out = EDIT_MEASUREMENTS / topic
     out.mkdir(parents=True, exist_ok=True)
@@ -180,7 +182,9 @@ def analyze_topic(topic: str, keep: bool = False, cookies: str | None = None) ->
         except Exception as err:
             warn(f"[{topic}] could not measure {v.name}: {err}")
             continue
-        if not keep:
+        # how it works, not only its rhythm — before the video is gone (and it stays if this fails)
+        watched = watcher.watch(v, topic, v.stem, read_json(target).get("_cuts"), no_ai)
+        if watched and not keep:
             v.unlink()  # project rule: reference videos are deleted after measuring
     if failed:
         warn(f"[{topic}] {len(failed)} link(s) failed. Save those videos in the app and drop them in {folder}.")

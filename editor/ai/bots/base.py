@@ -68,7 +68,8 @@ def write_log(path: Path | None, entry: dict) -> None:
         f.write(line + "\n")
 
 
-def call(bot: str, user: str, schema: type[T], log_path: Path | None = None) -> tuple[T, dict]:
+def call(bot: str, user: str, schema: type[T], log_path: Path | None = None,
+         images: list[Path] | None = None) -> tuple[T, dict]:
     """Run one bot. Returns (validated reply, {"version", "model"}) or raises BotError."""
     prompt = load_prompt(bot)
     base = (user + "\n\n# Reply schema\n" + json.dumps(schema.model_json_schema(), ensure_ascii=False)
@@ -78,7 +79,7 @@ def call(bot: str, user: str, schema: type[T], log_path: Path | None = None) -> 
     for attempt in (1, 2):
         entry = {"bot": bot, "version": prompt.version, "attempt": attempt}
         try:
-            reply = ask(prompt.system, message, effort=prompt.effort, model_choice=prompt.model)
+            reply = ask(prompt.system, message, effort=prompt.effort, model_choice=prompt.model, images=images)
         except Exception as err:
             write_log(log_path, {**entry, "ok": False, "error": f"call failed: {err}"})
             raise BotError(f"Bot '{bot}': the call to Claude failed: {err}") from err

@@ -85,7 +85,7 @@ def kept_of(dec):
 
 # ---------- prompts ----------
 
-@pytest.mark.parametrize("bot", ["cutter", "guardian", "effects", "packaging"])
+@pytest.mark.parametrize("bot", ["cutter", "guardian", "effects", "packaging", "watcher"])
 def test_every_prompt_has_version_and_owner(bot):
     p = base.load_prompt(bot)
     assert p.bot == bot and p.version and p.owns and len(p.system) > 200
@@ -98,7 +98,7 @@ def test_prompt_without_version_is_refused(tmp_path):
 
 
 def test_only_known_prompts_exist():
-    assert {p.stem for p in PROMPTS.glob("*.md")} == {"cutter", "guardian", "effects", "packaging"}
+    assert {p.stem for p in PROMPTS.glob("*.md")} == {"cutter", "guardian", "effects", "packaging", "watcher"}
 
 
 # ---------- each bot's conversion ----------

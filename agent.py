@@ -222,13 +222,14 @@ def learn_cmd(argv: list[str]) -> None:
     p.add_argument("topic", help="a folder in references/edits/, or 'all'")
     p.add_argument("--cookies", metavar="BROWSER", help="use this browser's login to download (chrome, edge, firefox)")
     p.add_argument("--keep", action="store_true", help="do not delete the videos after measuring")
+    p.add_argument("--no-ai", action="store_true", help="measure only; the videos stay, to be watched later")
     a = p.parse_args(argv)
     names = references.topics() if a.topic == "all" else [a.topic]
     if not names or not (references.EDITS / names[0]).is_dir():
         raise SystemExit(f"Create references/edits/<topic>/ and drop edits (or a links.txt) in it. "
                          f"Topics now: {', '.join(references.topics()) or 'none'}")
     for topic in names:
-        references.analyze_topic(topic, keep=a.keep, cookies=a.cookies)
+        references.analyze_topic(topic, keep=a.keep, cookies=a.cookies, no_ai=a.no_ai)
 
 
 COMMANDS = """commands:
@@ -254,7 +255,9 @@ def main(argv: list[str]) -> None:
         p = argparse.ArgumentParser(prog="agent.py inbox",
                                     description="Route every video in videos/inbox/: references are measured, your footage is filed.")
         p.add_argument("--dry-run", action="store_true", help="only report what would happen")
-        inbox.run_inbox(p.parse_args(argv[1:]).dry_run)
+        p.add_argument("--no-ai", action="store_true", help="measure references without the watcher bot")
+        a = p.parse_args(argv[1:])
+        inbox.run_inbox(a.dry_run, a.no_ai)
         return
     if argv and argv[0] == "library":
         from editor.fx import library

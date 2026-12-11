@@ -86,6 +86,16 @@ def add_local_tools_to_path() -> None:
 add_local_tools_to_path()
 
 
+def add_claude_to_path() -> None:
+    """Claude Code's installer puts `claude` in ~/.local/bin, which Windows does not add to the PATH by itself."""
+    folder = Path.home() / ".local" / "bin"
+    if not shutil.which("claude") and any(folder.glob("claude*")):
+        os.environ["PATH"] = os.environ.get("PATH", "") + os.pathsep + str(folder)
+
+
+add_claude_to_path()
+
+
 def add_nvidia_dlls() -> None:
     """Windows: make pip's nvidia-cublas-cu12 / nvidia-cudnn-cu12 DLLs visible to CTranslate2 (Whisper on the GPU)."""
     if os.name != "nt":
@@ -234,7 +244,7 @@ def ask(system: str, user: str, effort: str = "high", max_tokens: int = 32000,
     """Send text to Claude and return the raw reply.
 
     From the creator's own videos only text is sent (transcript, identity). Images are sent only
-    by the analyzer with --frames, and they are small frames from REFERENCE videos.
+    by the analyzer with --frames and by the watcher bot, and they are small frames from REFERENCE videos.
     """
     started = time.monotonic()
     name = model(model_choice)
