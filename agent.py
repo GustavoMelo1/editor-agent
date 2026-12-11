@@ -35,10 +35,10 @@ from editor.fx.graphics import moments_in_output, write_animation_requests, writ
 from editor.video.clean import ambient_audio, clean_audio, prepare_source
 from editor.video.assemble import cut_and_join, mix
 from editor.ai.bots import guardian
-from editor.ai.planner import folders_with_sound, make_plan
+from editor.ai.planner import folders_with_sound, hook_problem, make_plan
 from editor.ai.plan import Plan
 from editor.video.publish import chapters, otio_timeline, render_long, render_vertical, thumbnail
-from editor.ai.review import kept_indices, learn, write_review
+from editor.ai.review import heard_indices, learn, write_review
 
 
 def pacing_for(fmt: str) -> dict:
@@ -150,11 +150,17 @@ def edit(args: argparse.Namespace) -> None:
     log(f"{timestamp(plan.source_duration)} → {timestamp(plan.final_duration)} "
         f"in {len(plan.segments)} pieces. Review: {review}")
 
-    leaked = anonymity.leaks(hits, kept_indices(plan.decisions))
+    leaked = anonymity.leaks(hits, heard_indices(plan.decisions))
     if leaked and not args.ignore_anonymity:
         for h in leaked:
             warn(f"[{timestamp(h['start'])}] '{h['term']}' is still in the video.")
         raise SystemExit("Stopped before rendering because of anonymity. Cut it in plan.json and run --resume.")
+
+    # a hook edited by hand (or written by an older version); marked words are the gate above
+    problem = hook_problem(plan.decisions.hook, words, plan.decisions.keeps, [], pacing)
+    if problem:
+        raise SystemExit(f"The hook in plan.json cannot open the video: {problem}. "
+                         "Fix decisions.hook (or set it to null) and run --resume.")
 
     if not (args.resume or args.direct):
         log("Plan ready. Read review.md, edit plan.json if you want, and run again with --resume.")

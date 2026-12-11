@@ -27,6 +27,12 @@ def kept_indices(dec: Decisions) -> set[int]:
     return kept
 
 
+def heard_indices(dec: Decisions) -> set[int]:
+    """Every word that plays in the video: the kept speech plus the hook. This is what a leak check looks at."""
+    hook = range(dec.hook.first, dec.hook.last + 1) if dec.hook else ()
+    return kept_indices(dec) | set(hook)
+
+
 def _ranges(indices: list[int]) -> list[tuple[int, int]]:
     ranges = []
     for i in sorted(indices):
@@ -133,8 +139,9 @@ def write_review(plan: Plan, words: list[dict], out_moments: list[dict], pacing:
 
     if plan.anonymity:
         md += ["## Anonymity", ""]
+        heard = heard_indices(dec)
         for a in plan.anonymity:
-            status = "STILL IN THE VIDEO" if any(i in kept for i in range(a["first"], a["last"] + 1)) else "cut"
+            status = "STILL IN THE VIDEO" if any(i in heard for i in range(a["first"], a["last"] + 1)) else "cut"
             note = f" ({a['reason']})" if a.get("reason") else ""
             md.append(f"- [{timestamp(a['start'])}] \"{a['term']}\"{note} — {status}")
         md.append("")

@@ -1,6 +1,6 @@
 ---
 bot: cutter
-version: 1.0
+version: 1.1
 effort: high
 owns: keeps, cuts, hook, flags, summary
 ---
@@ -31,6 +31,7 @@ How to decide:
 4. Note to the editor spoken during recording ("aqui entra o print"): cut it as `editor_note`.
 5. Long pauses are NOT your job: the script shortens them.
 6. Keep the recorded order. Only exception: `hook`, a stretch repeated at the very start as a teaser
-   (word indices; it also stays in its original place). Pick the strongest moment, 3 to 12 seconds long.
+   (word indices; it also stays in its original place). Pick the strongest moment, 3 to 12 seconds long,
+   using only words you keep: a hook with a cut word inside is thrown away.
 7. When in doubt, KEEP it and add a `flag` (word index + note). A wrong cut is invisible; a flag costs 5 seconds to check.
 8. `summary`: 1 or 2 sentences on what the video is and what you removed.

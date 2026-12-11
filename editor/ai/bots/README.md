@@ -29,6 +29,7 @@ transcript ─► guardian ┐                           ┌► effects   ┐
 
 The cutter decides **every** sentence (`keep` / `cut` + category + reason). A sentence it leaves out stays in
 the video and gets a flag. The guardian's marks are removed by code, whatever the cutter decided.
+Code also drops a hook that plays a marked or cut word, or that does not last 2 to 15 s, and leaves a flag.
 The `anonymity.json` term list also always runs, and it is never sent to the AI.
 
 ## Next, in this order (each one only when the previous ones are stable)

@@ -1,7 +1,8 @@
 """Stage 4 — Planner: the orchestrator. Plain code that runs the bots in a fixed order.
 
     1. guardian + cutter     (at the same time; both read the raw transcript)
-    2. code                  removes every word the guardian (or the term list) marked — no discussion
+    2. code                  removes every word the guardian (or the term list) marked — no discussion —
+                             and drops a hook that plays a marked or cut word, or is too short/long
     3. effects + packaging   (at the same time; both read only the speech that stays)
 
 Each bot owns one part of plan.json (see editor/ai/plan.py) and has its prompt in prompts/<bot>.md.
@@ -19,8 +20,11 @@ from pathlib import Path
 from editor.ai.bots import cutter, effects, guardian, packaging
 from editor.ai.bots.base import BotError
 from editor.ai.bots.common import folders_with_sound, transcript_for_ai  # noqa: F401  (re-exported)
-from editor.ai.plan import Cut, Decisions, Packaging
+from editor.ai.plan import Cut, Decisions, Flag, Hook, Keep, Packaging
 from editor.core import log, warn
+from editor.video.cuts import hook_seconds
+
+HOOK_S = (2.0, 15.0)  # shortest and longest hook, as it plays
 
 
 def make_plan(words: list[dict], sentences: list[dict], fmt: str, pacing: dict, listed_hits: list[dict],
@@ -49,6 +53,12 @@ def make_plan(words: list[dict], sentences: list[dict], fmt: str, pacing: dict, 
 
     keeps, cuts = enforce_anonymity(cut_result.keeps, cut_result.cuts, hits)
     kept = {i for k in keeps for i in range(k.first, k.last + 1)}
+    hook, flags = cut_result.hook, list(cut_result.flags)
+    problem = hook_problem(hook, words, keeps, hits, pacing)
+    if problem:
+        warn(f"Hook dropped: {problem}.")
+        flags.append(Flag(word=hook.first, note=f"gancho descartado: {problem}"))
+        hook = None
 
     fx_reply, fx_meta, pack_reply, pack_meta = effects.EffectsReply(), None, Packaging(), None
     if kept:  # nothing said stays (e.g. gameplay without commentary): no speech to put effects or a title on
@@ -59,7 +69,7 @@ def make_plan(words: list[dict], sentences: list[dict], fmt: str, pacing: dict, 
             pack_reply, pack_meta = _optional("packaging", pack, (pack_reply, None))
     bots.update({k: v for k, v in (("effects", fx_meta), ("packaging", pack_meta)) if v})
 
-    dec = Decisions(keeps=keeps, cuts=cuts, hook=cut_result.hook, flags=cut_result.flags,
+    dec = Decisions(keeps=keeps, cuts=cuts, hook=hook, flags=flags,
                     summary=cut_result.summary, moments=fx_reply.moments, music=fx_reply.music,
                     packaging=pack_reply)
     return clamp_indices(dec, len(words)), hits, bots
@@ -88,6 +98,24 @@ def enforce_anonymity(keeps, cuts: list[Cut], hits: list[dict]):
             new_cuts.append(Cut(first=h["first"], last=h["last"], category="anonymity", by="guardian",
                                 reason=h.get("reason") or f"lista: {h['term']}"))
     return cutter.keeps_from(kept - marked), sorted(new_cuts, key=lambda c: c.first)
+
+
+def hook_problem(hook: Hook | None, words: list[dict], keeps: list[Keep], hits: list[dict],
+                 pacing: dict) -> str | None:
+    """Why this hook cannot open the video (in Portuguese, for the creator), or None if it can.
+    It never quotes the speech: the problem may be the very word that must not show up."""
+    if not hook:
+        return None
+    span = set(range(hook.first, hook.last + 1))
+    if any(span & set(range(h["first"], h["last"] + 1)) for h in hits):
+        return "toca numa palavra marcada pelo anonimato"
+    kept = {i for k in keeps for i in range(k.first, k.last + 1)}
+    if keeps and not span <= kept:  # no keeps = the whole video stays (see cuts.py)
+        return "toca numa palavra cortada"
+    seconds = hook_seconds(words, hook.first, hook.last, pacing)
+    if not HOOK_S[0] <= seconds <= HOOK_S[1]:
+        return f"dura {seconds:.1f} s (precisa ter de {HOOK_S[0]:.0f} a {HOOK_S[1]:.0f} s)"
+    return None
 
 
 def plan_without_ai(words: list[dict], hits: list[dict]) -> Decisions:

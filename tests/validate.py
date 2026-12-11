@@ -41,6 +41,7 @@ ICON = {OK: "✅", WARN: "⚠️", FAIL: "❌"}
 LIMITS = {
     "max_silence_s": 1.2,         # no silence longer than this in the final video
     "speech_starts_by_s": 1.0,    # speech must start before this (hook)
+    "hook_s": (2.0, 15.0),        # shortest and longest hook
     "max_av_drift_s": 0.15,       # difference between audio and video duration
     "max_black_s": 0.5,           # black screen
     "max_freeze_s": 4.0,          # still image (warning)
@@ -352,8 +353,17 @@ def check_plan(rep, path, words):
         rep.add("Plan", f"titles ≤ {LIMITS['title_max_chars']} characters (not cut on YouTube)",
                 OK if not long_titles else WARN, f"{len(long_titles[0])} characters" if long_titles else "")
         rep.add("Plan", "hook filled in", OK if dec.get("hook") else WARN, "")
+    hook = dec.get("hook")
+    if hook:
+        kept = {i for k in keeps for i in range(k["first"], k["last"] + 1)}
+        cut = [i for i in range(hook["first"], hook["last"] + 1) if i not in kept] if keeps else []
+        rep.add("Plan", "hook plays no cut word", OK if not cut else FAIL, f"words {cut[:5]}" if cut else "")
+        low, high = LIMITS["hook_s"]
+        length = sum(s["source_end"] - s["source_start"] for s in segs if s.get("kind") == "hook")
+        rep.add("Plan", f"hook lasts {low:.0f} to {high:.0f}s", OK if low - 0.1 <= length <= high + 0.1 else FAIL,
+                f"{length:.1f}s")  # 0.1: frame snapping
     leaks = [a for a in plan.get("anonymity", [])
-             if any(k["first"] <= i <= k["last"] for k in keeps for i in range(a["first"], a["last"] + 1))]
+             if any(k["first"] <= i <= k["last"] for k in keeps + ([hook] if hook else []) for i in range(a["first"], a["last"] + 1))]
     rep.add("Plan", "no anonymity term left in the speech", OK if not leaks else FAIL,
             ", ".join(a["term"] for a in leaks[:3]))
     return plan

@@ -60,6 +60,12 @@ def compute_segments(words: list[dict], dec: Decisions, pacing: dict, fps: float
     return segs
 
 
+def hook_seconds(words: list[dict], first: int, last: int, pacing: dict) -> float:
+    """How long the hook plays: same pieces as compute_segments, so shortened pauses do not count."""
+    return sum(end - start for start, end in
+               _pieces(words, first, last, None, None, pacing, math.inf, False, False))
+
+
 def merge_overlapping(keeps: list[tuple]) -> list[tuple]:
     """Sorted (first, last, pad_before, pad_after) ranges → no overlaps, adjacent ones joined."""
     out: list[list] = []
