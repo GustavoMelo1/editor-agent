@@ -212,8 +212,8 @@ def test_watch_saves_the_reading_and_drafts_an_entry(desk):
     assert [r["n"] for r in saved["ai"]["rows"]] == [0]  # row 77 does not exist
     draft = (desk.folder / "inspiration.md").read_text(encoding="utf-8")
     assert "ref01 — praia" in draft and "prender" in draft and "- [ ] print com uma pergunta" in draft
-    assert not any(Path(i).exists() for i in desk.calls[0]["images"])  # the pictures are gone
-    assert not list((desk.folder / "visual").rglob("*.jpg"))
+    kept = sorted(p.name for p in (desk.folder / "visual" / "praia" / "ref01").iterdir())  # to look at later
+    assert kept == ["frame_0001.5s.jpg", "frame_0004.5s.jpg", "frame_0007.5s.jpg", "sheet_01.jpg"]
     assert '"movement": "zoom_in"' in desk.calls[0]["user"]
 
 
@@ -222,6 +222,13 @@ def test_the_same_video_is_never_paid_twice(desk):
         assert watcher.watch(desk.video, "praia", "ref01", [3.0, 6.0])
     assert len(desk.calls) == 1
     assert (desk.folder / "inspiration.md").read_text(encoding="utf-8").count("### ") == 1
+
+
+def test_missing_pictures_come_back_without_paying_again(desk):
+    watcher.watch(desk.video, "praia", "ref01", [3.0, 6.0])
+    shutil.rmtree(desk.folder / "visual" / "praia" / "ref01")
+    assert watcher.watch(desk.video, "praia", "ref01", [3.0, 6.0]) and len(desk.calls) == 1
+    assert list((desk.folder / "visual" / "praia" / "ref01").glob("frame_*.jpg"))
 
 
 def test_no_ai_measures_and_keeps_the_video_for_later(desk):
@@ -253,6 +260,7 @@ def test_lines_and_names_of_the_reference_are_removed():
 def test_a_tiktok_file_name_never_reaches_the_versioned_notes(desk):
     watcher.watch(desk.video, "praia", "snaptik_fulano_123", [3.0, 6.0])
     assert "fulano" not in (desk.folder / "inspiration.md").read_text(encoding="utf-8")
+    assert not [p for p in (desk.folder / "visual").rglob("*") if p.is_dir() and "fulano" in p.name]
 
 
 def test_no_bot_reads_the_references():

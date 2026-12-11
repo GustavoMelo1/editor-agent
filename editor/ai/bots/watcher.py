@@ -1,7 +1,7 @@
 """Watcher bot ("olheiro"): looks at a reference video and explains how it WORKS.
 
-Owns: nothing in plan.json. It writes the measurements of one reference (references/measurements/visual/, git-ignored)
-and a draft entry in style/inspiration.md. No other bot reads either of them: a technique only reaches the videos
+Owns: nothing in plan.json. It writes the measurements and the pictures of one reference (references/measurements/visual/,
+git-ignored: to look at, never to use in a video) and a draft entry in style/inspiration.md. No other bot reads either of them: a technique only reaches the videos
 after the creator approves it and it moves to style/identity.md. A reference explains; it is never a recipe to copy.
 
 Runs inside `agent.py learn` and `agent.py inbox`, BEFORE the reference is deleted. `watch` says whether the video
@@ -13,7 +13,6 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-import tempfile
 from datetime import date
 from pathlib import Path
 from typing import Annotated, Literal
@@ -126,7 +125,10 @@ def _watch(video: Path, topic: str, ref: str, cuts: list[float] | None, no_ai: b
     old = read_json(target) if target.exists() else {}
     if old.get("digest") != digest:
         old = {}
-    if old.get("ai") and old.get("version") == base.load_prompt("watcher").version:
+    name = ref if re.fullmatch(r"ref\d+", ref) else digest[:6]  # never the file's name: it may carry a @profile
+    pictures = VISUAL / topic / name
+    done = old.get("ai") and old.get("version") == base.load_prompt("watcher").version
+    if done and any(pictures.glob("frame_*.jpg")):
         return True
 
     if old.get("look"):
@@ -139,6 +141,13 @@ def _watch(video: Path, topic: str, ref: str, cuts: list[float] | None, no_ai: b
         seen = look.look_at(video, probe_video(video)["duration"], cuts)
     numbers = look.summary(seen)
     data = {"digest": digest, "topic": topic, "summary": numbers, "look": seen}
+    rows = look.rows_of(seen)
+    pictures.mkdir(parents=True, exist_ok=True)
+    sheets = look.strips(video, rows, seen["crop"], pictures)
+    look.stills(video, rows, seen["crop"], pictures)
+    log(f"Watcher: pictures of {name} in {pictures}.")
+    if done:
+        return True
     write_json(target, data)
     if no_ai:
         log(f"Watcher: {ref} measured without AI; the video stays so it can be watched later.")
@@ -147,17 +156,14 @@ def _watch(video: Path, topic: str, ref: str, cuts: list[float] | None, no_ai: b
     from editor.video.understand import decode_16k
     samples = decode_16k(video) if probe_video(video)["has_audio"] else look.np.zeros(0, look.np.float32)
     samples = samples[: int(look.MAX_S * 16000)]
-    rows = look.rows_of(seen)
     for r, db in zip(rows, look.loudness(samples, rows)):
         t = seen["takes"][r["take"]]
         r.update(movement=t["movement"], jump_zoom=t["jump_zoom"], starts_with=t["transition"], text=t["text"],
                  loud_db=db)
-    with tempfile.TemporaryDirectory(prefix="watcher-") as tmp:  # the pictures are gone right after the call
-        sheets = look.strips(video, rows, seen["crop"], Path(tmp))
-        reply, meta = run(numbers, rows, look.speech(samples), sheets, VISUAL / topic / "log.jsonl")
+    reply, meta = run(numbers, rows, look.speech(samples), sheets, VISUAL / topic / "log.jsonl")
 
     with INSPIRATION.open("a", encoding="utf-8") as f:
-        f.write(entry(topic, ref if re.fullmatch(r"ref\d+", ref) else digest[:6], numbers, reply))
+        f.write(entry(topic, name, numbers, reply))
     write_json(target, {**data, **meta, "ai": reply.model_dump()})
     return True
 

@@ -314,6 +314,24 @@ def strips(path: Path, rows: list[dict], box, folder: Path) -> list[Path]:
     return sheets
 
 
+def stills(path: Path, rows: list[dict], box, folder: Path) -> list[Path]:
+    """One clean, bigger picture per row (its middle): what we look at when drawing our own."""
+    out = []
+    for r in rows:
+        t = (r["start"] + r["end"]) / 2
+        img = grab(path, t)
+        if img is None:
+            continue
+        img = np.ascontiguousarray(crop(img, box))
+        k = min(1.0, 1280 / max(img.shape[:2]))
+        if k < 1:
+            img = cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+        target = folder / f"frame_{t:06.1f}s.jpg"
+        target.write_bytes(cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 90])[1].tobytes())
+        out.append(target)
+    return out
+
+
 def loudness(samples: np.ndarray, rows: list[dict]) -> list[float | None]:
     """dB of each row against the video's median row: +6 = a loud moment."""
     db = []

@@ -16,6 +16,18 @@ Decisions that the creator confirms move up into `identity.md`. Reference files 
 | Visual | minimal, does not compete with the voice | open: notebook sketch / dark + one signature color / chalkboard |
 | Aspect | native 9:16 | proposed |
 
+## What each reference is for (the creator classifies; everything else in it is ignored)
+
+Pictures to look at (only on the PC): `references/measurements/visual/<format>/<reference>/`.
+
+| Reference | Format | Learn from it | Ignore |
+|---|---|---|---|
+| ref01 | ensinamentos | the look: simple little figures acting out the speech | its exact drawing (black, white glow), the voice |
+| a78dc7 | ensinamentos | captions, cuts, structure (result first, numbered steps, the screen proves each line) | the presenter's face, the topic |
+
+**Mix the creator wants (2026-12-11):** the little figures of ref01 moving at the pace and structure of a78dc7,
+with our own drawing. Example given by the creator; not in `identity.md` yet.
+
 ## Entries
 
 ### ref01 — animated money lesson (ensinamentos), 2026-12-09
